@@ -328,7 +328,34 @@
             border-top: 1px solid var(--border-color);
         }
 
-        /* ===== DIARY — НОВЫЙ ДИЗАЙН ИЗ index17 ===== */
+        /* ===== DIARY ===== */
+        .diary-cycle-tabs {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+            background: var(--bg-color);
+            padding: 8px 12px;
+            border-radius: var(--radius-md);
+        }
+
+        .diary-cycle-tabs button {
+            background: transparent;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 100px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.85rem;
+        }
+
+        .diary-cycle-tabs button.active {
+            background: var(--primary);
+            color: white;
+        }
+
         .diary-cycle-container {
             margin-bottom: 28px;
         }
@@ -787,6 +814,12 @@
             border: 1px solid var(--border-color);
         }
 
+        /* ===== DATA MANAGEMENT ===== */
+        .data-management .btn {
+            min-width: 140px;
+            justify-content: center;
+        }
+
         /* ===== RESPONSIVE ===== */
         @media (min-width: 640px) {
             body {
@@ -968,6 +1001,19 @@
             .measurement-history-table td {
                 padding: 6px 8px;
             }
+
+            .data-management {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .data-management .btn {
+                width: 100%;
+            }
+
+            .diary-cycle-tabs button {
+                font-size: 0.75rem;
+                padding: 4px 12px;
+            }
         }
 
         @media (max-width: 380px) {
@@ -1001,8 +1047,12 @@
                 Дневник тренировок
                 <button class="btn" id="addEntryBtn">+ Запись</button>
                 <button class="btn btn-outline" id="configBtn">⚙️ Настройки</button>
+                <button class="btn btn-outline" id="manageCyclesBtn">🔄 Управление циклами</button>
             </h2>
             <div id="configInfo" class="config-info"></div>
+            <div class="diary-cycle-tabs" id="cycleTabsContainer">
+                <!-- заполняется динамически -->
+            </div>
             <div class="filter-bar">
                 <label style="margin:0;">Фильтр по неделе:</label>
                 <select id="cycleFilter" style="width:auto;flex:1;min-width:120px;">
@@ -1031,9 +1081,22 @@
                             <option value="maxWeight">Макс. вес</option>
                             <option value="avgWeight">Ср. вес</option>
                             <option value="totalVolume">Общий объём</option>
+                            <option value="maxReps">Макс. повторения</option>
+                            <option value="avgReps">Ср. повторения</option>
+                            <option value="estimated1RM" selected>1ПМ (оценка)</option>
+                            <option value="weightAndReps">Вес + Повторения</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Тип недели</label>
+                        <select id="weekTypeFilter">
+                            <option value="all">Все</option>
                         </select>
                     </div>
                     <button class="btn" id="updateChartBtn">Построить</button>
+                </div>
+                <div style="font-size:0.8rem; color:var(--text-muted); margin-top:-8px; margin-bottom:12px;">
+                    ⚡ Для отслеживания силы рекомендуется <strong>1ПМ (оценка)</strong>. Режим <strong>Вес + Повторения</strong> показывает оба параметра на одном графике.
                 </div>
                 <div class="chart-container">
                     <canvas id="exerciseChart" width="400" height="200"></canvas>
@@ -1088,6 +1151,21 @@
                 <div id="rmPercentTable" class="rm-table-container"></div>
                 <div id="rmRepsTable" class="rm-table-container" style="display:none;"></div>
             </div>
+
+            <!-- Блок управления данными -->
+            <div class="card data-management">
+                <div class="card-header">
+                    <h3 style="margin:0;">💾 Управление данными</h3>
+                </div>
+                <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                    <button class="btn btn-success" id="exportDataBtn">📤 Экспорт</button>
+                    <button class="btn btn-warning" id="importDataBtn">📥 Импорт</button>
+                    <input type="file" id="importFileInput" accept=".json" style="display:none;" />
+                </div>
+                <div style="margin-top:10px; font-size:0.85rem; color:var(--text-muted);">
+                    Экспорт сохраняет все ваши программы, тренировки, замеры и настройки в JSON-файл. Импорт загружает данные из такого файла и полностью заменяет текущие.
+                </div>
+            </div>
         </div>
 
         <!-- ===== MODALS ===== -->
@@ -1122,6 +1200,13 @@
                 <select id="diaryProgramSelect"></select>
                 <label>День</label>
                 <select id="diaryDaySelect"></select>
+                <!-- Для ручного режима -->
+                <div id="manualCycleWeekSelect" style="display:none;">
+                    <label>Цикл</label>
+                    <select id="diaryCycleSelect"></select>
+                    <label>Неделя</label>
+                    <select id="diaryWeekSelect"></select>
+                </div>
                 <div id="diaryExercisesContainer" style="margin-top:16px;"></div>
                 <div style="margin-top:24px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
                     <button class="btn btn-outline" id="cancelDiaryModal">Отмена</button>
@@ -1134,25 +1219,49 @@
         <div class="modal" id="configModal">
             <div class="modal-content">
                 <button class="modal-close-btn" id="closeConfigModalBtn">✕</button>
-                <h3>Настройки периодизации</h3>
-                <label>Способ определения цикла и недели</label>
-                <select id="configMethod">
-                    <option value="count">По количеству тренировок</option>
-                    <option value="date">По дате</option>
+                <h3>Настройки</h3>
+                <label>Избранная программа (автовыбор при добавлении)</label>
+                <select id="favoriteProgramSelect"></select>
+
+                <label style="margin-top:20px;">Режим управления циклами</label>
+                <select id="cycleModeSelect">
+                    <option value="auto">Автоматический (по дате/количеству)</option>
+                    <option value="manual">Ручной (создавайте циклы и недели сами)</option>
                 </select>
-                <div id="configDateGroup">
-                    <label>Дата начала первого цикла (для способа "По дате")</label>
-                    <input type="date" id="configStartDate" />
+
+                <div id="configAutoGroup">
+                    <label>Способ определения цикла и недели</label>
+                    <select id="configMethod">
+                        <option value="count">По количеству тренировок</option>
+                        <option value="date">По дате</option>
+                    </select>
+                    <div id="configDateGroup">
+                        <label>Дата начала первого цикла (для способа "По дате")</label>
+                        <input type="date" id="configStartDate" />
+                    </div>
+                    <div id="configCountGroup">
+                        <label>Тренировок в неделе (для способа "По количеству")</label>
+                        <input type="number" id="configWorkoutsPerWeek" min="1" value="3" />
+                    </div>
+                    <label>Типы недель (через запятую, в порядке следования в цикле)</label>
+                    <input type="text" id="configWeekTypes" placeholder="объёмная, силовая, разгрузочная..." />
                 </div>
-                <div id="configCountGroup">
-                    <label>Тренировок в неделе (для способа "По количеству")</label>
-                    <input type="number" id="configWorkoutsPerWeek" min="1" value="3" />
-                </div>
-                <label>Типы недель (через запятую, в порядке следования в цикле)</label>
-                <input type="text" id="configWeekTypes" placeholder="объёмная, силовая, разгрузочная..." />
                 <div style="margin-top:24px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
                     <button class="btn btn-outline" id="cancelConfigModal">Отмена</button>
                     <button class="btn" id="saveConfigBtn">Сохранить</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cycles Management Modal -->
+        <div class="modal" id="cyclesModal">
+            <div class="modal-content">
+                <button class="modal-close-btn" id="closeCyclesModalBtn">✕</button>
+                <h3>Управление циклами и неделями</h3>
+                <div id="cyclesListContainer"></div>
+                <button class="btn btn-success btn-sm" id="addCycleBtn" style="margin-top:14px;">+ Добавить цикл</button>
+                <div style="margin-top:24px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+                    <button class="btn" id="closeCyclesModalBtn2">Закрыть</button>
                 </div>
             </div>
         </div>
@@ -1227,7 +1336,7 @@
 
     <script>
         // ============================================================
-        //  DATA (рабочий функционал из index14)
+        //  DATA
         // ============================================================
         let data = {
             programs: [],
@@ -1245,11 +1354,15 @@
                     'бедро правое', 'бедро левое',
                     'голень правая', 'голень левая',
                     'запястье правое', 'запястье левое'
-                ]
+                ],
+                favoriteProgramId: null,
+                cycleMode: 'auto', // 'auto' | 'manual'
+                cycles: [] // [{ id, name, weeks: [{ id, name, type }] }]
             }
         };
         let editingDiaryId = null;
         let currentHistoryFilter = 'all';
+        let currentCycleTab = null; // id цикла, который отображается
 
         function loadData() {
             const stored = localStorage.getItem('workoutData');
@@ -1260,7 +1373,8 @@
                     if (!data.config) {
                         data.config = { method: 'count', startDate: '2026-01-01', weekTypes: ['объёмная', 'силовая',
                                 'объёмная', 'силовая', 'разгрузочная'
-                            ], workoutsPerWeek: 3, metrics: [] };
+                            ], workoutsPerWeek: 3, metrics: [], favoriteProgramId: null, cycleMode: 'auto',
+                            cycles: [] };
                     }
                     if (!data.config.weekTypes || data.config.weekTypes.length === 0) {
                         data.config.weekTypes = ['объёмная', 'силовая', 'объёмная', 'силовая', 'разгрузочная'];
@@ -1277,6 +1391,17 @@
                             'голень правая', 'голень левая',
                             'запястье правое', 'запястье левое'
                         ];
+                    }
+                    if (data.config.favoriteProgramId === undefined) data.config.favoriteProgramId = null;
+                    if (data.config.cycleMode === undefined) data.config.cycleMode = 'auto';
+                    if (!data.config.cycles) data.config.cycles = [];
+                    // Если ручной режим и нет циклов, создаём дефолтный
+                    if (data.config.cycleMode === 'manual' && data.config.cycles.length === 0) {
+                        data.config.cycles.push({
+                            id: genId(),
+                            name: 'Цикл 1',
+                            weeks: [{ id: genId(), name: 'Неделя 1', type: 'силовая' }]
+                        });
                     }
                 } catch (e) { console.warn('Ошибка загрузки данных'); }
             }
@@ -1308,7 +1433,9 @@
                     exercises: [
                         { exerciseName: 'Жим лёжа', sets: [{ weight: 80, reps: 8 }, { weight: 85, reps: 6 }] },
                         { exerciseName: 'Тяга штанги', sets: [{ weight: 70, reps: 10 }, { weight: 75, reps: 8 }] }
-                    ]
+                    ],
+                    cycleId: null,
+                    weekId: null
                 });
                 data.diary.push({
                     id: 2,
@@ -1317,7 +1444,9 @@
                     dayIndex: 1,
                     exercises: [
                         { exerciseName: 'Приседания', sets: [{ weight: 100, reps: 5 }, { weight: 110, reps: 5 }] }
-                    ]
+                    ],
+                    cycleId: null,
+                    weekId: null
                 });
             }
             if (data.measurements.length === 0) {
@@ -1338,7 +1467,7 @@
         }
 
         // ============================================================
-        //  PERIODIZATION
+        //  PERIODIZATION (автоматическая)
         // ============================================================
         function getCycleInfoByDate(dateStr) {
             const start = new Date(data.config.startDate);
@@ -1375,10 +1504,24 @@
         }
 
         function getCycleInfo(entry) {
-            if (data.config.method === 'date') {
-                return getCycleInfoByDate(entry.date);
+            if (data.config.cycleMode === 'manual') {
+                // Если ручной режим, ищем цикл и неделю по id
+                const cycle = data.config.cycles.find(c => c.id === entry.cycleId);
+                if (cycle) {
+                    const weekIndex = cycle.weeks.findIndex(w => w.id === entry.weekId);
+                    if (weekIndex !== -1) {
+                        return { cycle: cycle.id, cycleName: cycle.name, weekNumber: weekIndex + 1, weekType: cycle
+                                .weeks[weekIndex].type, weekName: cycle.weeks[weekIndex].name };
+                    }
+                }
+                // fallback
+                return { cycle: 0, weekNumber: 0, weekType: 'неизвестно' };
             } else {
-                return getCycleInfoByCount(entry.id);
+                if (data.config.method === 'date') {
+                    return getCycleInfoByDate(entry.date);
+                } else {
+                    return getCycleInfoByCount(entry.id);
+                }
             }
         }
 
@@ -1396,11 +1539,13 @@
                 const daysHtml = p.days.map(d =>
                     `<li style="margin-bottom:4px;"><strong>${d.dayName}</strong> <br><span style="font-size:0.85rem;">${d.exercises.join(', ')}</span></li>`
                     ).join('');
+                const isFavorite = (data.config.favoriteProgramId === p.id);
                 return `
                     <div class="program-item">
-                        <h3>${p.name}</h3>
+                        <h3>${p.name} ${isFavorite ? '⭐' : ''}</h3>
                         <ul class="days-list">${daysHtml}</ul>
                         <div class="actions">
+                            <button class="btn btn-sm ${isFavorite ? 'btn-success' : 'btn-outline'}" onclick="toggleFavorite(${p.id})">${isFavorite ? '⭐ Избранная' : '⭐ Сделать избранной'}</button>
                             <button class="btn btn-sm btn-warning" onclick="editProgram(${p.id})">✏️ Изменить</button>
                             <button class="btn btn-sm btn-danger" onclick="deleteProgram(${p.id})">🗑️ Удалить</button>
                         </div>
@@ -1408,6 +1553,17 @@
                 `;
             }).join('');
         }
+
+        window.toggleFavorite = function(id) {
+            if (data.config.favoriteProgramId === id) {
+                data.config.favoriteProgramId = null;
+            } else {
+                data.config.favoriteProgramId = id;
+            }
+            saveData();
+            renderPrograms();
+            populateFavoriteSelect();
+        };
 
         function renderDiary() {
             const container = document.getElementById('diaryContainer');
@@ -1424,46 +1580,119 @@
             if (filtered.length === 0) {
                 container.innerHTML =
                     '<p style="color:var(--text-muted);text-align:center;padding:32px;background:var(--surface);border-radius:var(--radius-md);">Записей нет или нет совпадений по фильтру.</p>';
+                renderCycleTabs();
                 return;
             }
 
             // Группировка по циклам и неделям
-            const cycles = {};
-            filtered.forEach(entry => {
-                const info = getCycleInfo(entry);
-                if (!cycles[info.cycle]) {
-                    cycles[info.cycle] = { cycle: info.cycle, weeks: {} };
+            let cyclesMap = {};
+            if (data.config.cycleMode === 'manual') {
+                // Ручной режим: используем данные из config.cycles
+                data.config.cycles.forEach(c => {
+                    cyclesMap[c.id] = { cycle: c, weeks: {} };
+                    c.weeks.forEach(w => {
+                        cyclesMap[c.id].weeks[w.id] = { week: w, entries: [] };
+                    });
+                });
+                // Распределяем записи по циклам и неделям
+                filtered.forEach(entry => {
+                    if (entry.cycleId && cyclesMap[entry.cycleId]) {
+                        if (entry.weekId && cyclesMap[entry.cycleId].weeks[entry.weekId]) {
+                            cyclesMap[entry.cycleId].weeks[entry.weekId].entries.push(entry);
+                        } else {
+                            // Если неделя не найдена, создаём "Неделя X"
+                            // пропускаем
+                        }
+                    }
+                });
+                // Удаляем пустые недели
+                for (let cid in cyclesMap) {
+                    for (let wid in cyclesMap[cid].weeks) {
+                        if (cyclesMap[cid].weeks[wid].entries.length === 0) {
+                            delete cyclesMap[cid].weeks[wid];
+                        }
+                    }
                 }
-                if (!cycles[info.cycle].weeks[info.weekNumber]) {
-                    cycles[info.cycle].weeks[info.weekNumber] = {
-                        weekNumber: info.weekNumber,
-                        weekType: info.weekType,
-                        entries: []
-                    };
+                // Удаляем пустые циклы
+                for (let cid in cyclesMap) {
+                    if (Object.keys(cyclesMap[cid].weeks).length === 0) {
+                        delete cyclesMap[cid];
+                    }
                 }
-                cycles[info.cycle].weeks[info.weekNumber].entries.push(entry);
-            });
+            } else {
+                // Автоматический режим: группируем по вычисленным циклам и неделям
+                filtered.forEach(entry => {
+                    const info = getCycleInfo(entry);
+                    const cycleKey = info.cycle;
+                    const weekKey = `${info.cycle}-${info.weekNumber}`;
+                    if (!cyclesMap[cycleKey]) {
+                        cyclesMap[cycleKey] = { cycle: { id: cycleKey, name: `Цикл ${cycleKey}` }, weeks: {} };
+                    }
+                    if (!cyclesMap[cycleKey].weeks[weekKey]) {
+                        cyclesMap[cycleKey].weeks[weekKey] = { week: { id: weekKey, name: `Неделя ${info.weekNumber}`,
+                                type: info.weekType }, entries: [] };
+                    }
+                    cyclesMap[cycleKey].weeks[weekKey].entries.push(entry);
+                });
+            }
 
-            const sortedCycleKeys = Object.keys(cycles).sort((a, b) => Number(b) - Number(a));
+            // Сортируем циклы по убыванию id (для ручного) или по номеру
+            let sortedCycleIds = Object.keys(cyclesMap);
+            if (data.config.cycleMode === 'manual') {
+                sortedCycleIds.sort((a, b) => {
+                    const idxA = data.config.cycles.findIndex(c => c.id == a);
+                    const idxB = data.config.cycles.findIndex(c => c.id == b);
+                    return idxB - idxA;
+                });
+            } else {
+                sortedCycleIds.sort((a, b) => Number(b) - Number(a));
+            }
 
+            // Определяем активный цикл (последний)
+            if (currentCycleTab === null && sortedCycleIds.length > 0) {
+                currentCycleTab = sortedCycleIds[0];
+            }
+            if (currentCycleTab && !cyclesMap[currentCycleTab]) {
+                currentCycleTab = sortedCycleIds.length > 0 ? sortedCycleIds[0] : null;
+            }
+
+            // Рендерим только активный цикл
             let html = '';
-            sortedCycleKeys.forEach(cKey => {
-                const cycleGroup = cycles[cKey];
+            if (currentCycleTab && cyclesMap[currentCycleTab]) {
+                const cycleGroup = cyclesMap[currentCycleTab];
+                const cycle = cycleGroup.cycle;
+                const weekKeys = Object.keys(cycleGroup.weeks);
+                // Сортируем недели по номеру
+                weekKeys.sort((a, b) => {
+                    const wA = cycleGroup.weeks[a].week;
+                    const wB = cycleGroup.weeks[b].week;
+                    if (wA.id && wB.id) {
+                        // для ручного режима сортируем по порядку в массиве weeks
+                        if (data.config.cycleMode === 'manual') {
+                            const idxA = data.config.cycles.find(c => c.id == cycle.id).weeks.findIndex(w => w.id == wA
+                                .id);
+                            const idxB = data.config.cycles.find(c => c.id == cycle.id).weeks.findIndex(w => w.id == wB
+                                .id);
+                            return idxA - idxB;
+                        }
+                        return Number(wA.id) - Number(wB.id);
+                    }
+                    return 0;
+                });
 
                 html += `<div class="diary-cycle-container">
                     <div class="diary-cycle-header">
-                        🔄 Цикл ${cycleGroup.cycle}
+                        🔄 ${cycle.name || 'Цикл'} 
                     </div>`;
 
-                const sortedWeekKeys = Object.keys(cycleGroup.weeks).sort((a, b) => Number(b) - Number(a));
-
-                sortedWeekKeys.forEach(wKey => {
+                weekKeys.forEach(wKey => {
                     const weekGroup = cycleGroup.weeks[wKey];
+                    const week = weekGroup.week;
                     const sortedEntries = [...weekGroup.entries].sort((a, b) => b.date.localeCompare(a.date));
 
                     html += `<div class="diary-week-container">
                         <div class="diary-week-header">
-                            <span>📅 Неделя ${weekGroup.weekNumber} <span class="cycle-badge">${weekGroup.weekType}</span></span>
+                            <span>📅 ${week.name || 'Неделя'} <span class="cycle-badge">${week.type || ''}</span></span>
                             <span style="color:var(--text-muted);font-size:0.8rem;font-weight:500;">${sortedEntries.length} трен.</span>
                         </div>`;
 
@@ -1512,12 +1741,57 @@
                 });
 
                 html += `</div>`;
-            });
+            } else {
+                html = '<p style="color:var(--text-muted);text-align:center;padding:32px;">Нет активного цикла</p>';
+            }
 
             container.innerHTML = html;
-            const methodText = data.config.method === 'count' ? 'по количеству тренировок' : 'по дате';
+            renderCycleTabs();
+            const methodText = data.config.cycleMode === 'manual' ? 'ручной' : (data.config.method === 'count' ?
+                'по количеству тренировок' : 'по дате');
             document.getElementById('configInfo').innerHTML =
-                `🧾 <strong>Способ:</strong> ${methodText} &nbsp;|&nbsp; <strong>Тренировок/нед:</strong> ${data.config.workoutsPerWeek} &nbsp;|&nbsp; <strong>Типы:</strong> ${data.config.weekTypes.join(' → ')}`;
+                `🧾 <strong>Режим циклов:</strong> ${methodText} &nbsp;|&nbsp; <strong>Тренировок/нед:</strong> ${data.config.workoutsPerWeek} &nbsp;|&nbsp; <strong>Типы:</strong> ${data.config.weekTypes.join(' → ')}`;
+        }
+
+        function renderCycleTabs() {
+            const container = document.getElementById('cycleTabsContainer');
+            let cycleIds = [];
+            if (data.config.cycleMode === 'manual') {
+                cycleIds = data.config.cycles.map(c => c.id);
+            } else {
+                // Автоматический: собираем уникальные циклы из дневника
+                const set = new Set();
+                data.diary.forEach(entry => {
+                    const info = getCycleInfo(entry);
+                    set.add(info.cycle);
+                });
+                cycleIds = Array.from(set).sort((a, b) => b - a);
+            }
+            if (cycleIds.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+            if (!currentCycleTab || !cycleIds.includes(currentCycleTab)) {
+                currentCycleTab = cycleIds[0];
+            }
+            let html = '';
+            cycleIds.forEach(id => {
+                let label = id;
+                if (data.config.cycleMode === 'manual') {
+                    const cycle = data.config.cycles.find(c => c.id === id);
+                    if (cycle) label = cycle.name;
+                } else {
+                    label = `Цикл ${id}`;
+                }
+                html += `<button class="${id === currentCycleTab ? 'active' : ''}" data-cycle="${id}">${label}</button>`;
+            });
+            container.innerHTML = html;
+            container.querySelectorAll('button').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    currentCycleTab = Number(this.dataset.cycle);
+                    renderDiary();
+                });
+            });
         }
 
         // ============================================================
@@ -1613,6 +1887,9 @@
         'measurementHistoryModal'));
         document.getElementById('closeHistoryModalBtn2').addEventListener('click', () => closeModal(
         'measurementHistoryModal'));
+
+        document.getElementById('closeCyclesModalBtn').addEventListener('click', () => closeModal('cyclesModal'));
+        document.getElementById('closeCyclesModalBtn2').addEventListener('click', () => closeModal('cyclesModal'));
 
         document.getElementById('viewAllMeasurementsBtn').addEventListener('click', function() {
             populateHistoryFilter();
@@ -1744,14 +2021,14 @@
         window.deleteProgram = (id) => {
             if (!confirm('Удалить программу?')) return;
             data.programs = data.programs.filter(p => p.id !== id);
-            data.diary = data.diary.filter(d => d.programId !== id);
+            // НЕ удаляем записи дневника, они остаются
             saveData();
             renderPrograms();
             populateAllSelects();
         };
 
         // ============================================================
-        //  DIARY MODAL LOGIC — ИСПРАВЛЕНА СМЕНА ДНЯ
+        //  DIARY MODAL LOGIC
         // ============================================================
         function openDiaryModal(entryId = null) {
             const modal = document.getElementById('diaryModal');
@@ -1760,13 +2037,11 @@
 
             populateDiaryProgramSelect();
 
-            // Привязываем обработчик смены программы
             const programSelect = document.getElementById('diaryProgramSelect');
             programSelect.onchange = function() {
                 const programId = Number(this.value);
                 if (programId) {
                     loadDiaryDays(programId);
-                    // После загрузки дней принудительно загружаем упражнения для выбранного дня
                     loadDiaryExercises();
                 } else {
                     document.getElementById('diaryDaySelect').innerHTML = '<option value="">Выберите программу</option>';
@@ -1774,11 +2049,42 @@
                 }
             };
 
-            // Привязываем обработчик смены дня (напрямую через onchange)
             const daySelect = document.getElementById('diaryDaySelect');
             daySelect.onchange = function() {
                 loadDiaryExercises();
             };
+
+            // Ручной режим: выбор цикла и недели
+            const manualDiv = document.getElementById('manualCycleWeekSelect');
+            const cycleSelect = document.getElementById('diaryCycleSelect');
+            const weekSelect = document.getElementById('diaryWeekSelect');
+
+            if (data.config.cycleMode === 'manual') {
+                manualDiv.style.display = 'block';
+                // Заполняем циклы
+                cycleSelect.innerHTML = data.config.cycles.map(c =>
+                    `<option value="${c.id}">${c.name}</option>`
+                ).join('');
+                if (cycleSelect.options.length > 0) {
+                    cycleSelect.value = data.config.cycles[data.config.cycles.length - 1].id;
+                }
+                // При смене цикла обновляем недели
+                cycleSelect.onchange = function() {
+                    const cycleId = Number(this.value);
+                    const cycle = data.config.cycles.find(c => c.id === cycleId);
+                    if (cycle) {
+                        weekSelect.innerHTML = cycle.weeks.map(w =>
+                            `<option value="${w.id}">${w.name} (${w.type})</option>`
+                        ).join('');
+                    } else {
+                        weekSelect.innerHTML = '';
+                    }
+                };
+                // Триггерим смену
+                cycleSelect.dispatchEvent(new Event('change'));
+            } else {
+                manualDiv.style.display = 'none';
+            }
 
             if (entryId) {
                 editingDiaryId = entryId;
@@ -1788,8 +2094,12 @@
                 dateInput.value = entry.date;
                 document.getElementById('diaryProgramSelect').value = entry.programId;
                 loadDiaryDays(entry.programId, entry.dayIndex);
-                // Загружаем упражнения с существующими данными
                 loadDiaryExercises(entry.exercises);
+                if (data.config.cycleMode === 'manual') {
+                    if (entry.cycleId) cycleSelect.value = entry.cycleId;
+                    cycleSelect.dispatchEvent(new Event('change'));
+                    if (entry.weekId) weekSelect.value = entry.weekId;
+                }
                 const info = getCycleInfo(entry);
                 document.getElementById('diaryCycleDisplay').textContent =
                     `Текущий цикл: ${info.cycle} | Неделя: ${info.weekNumber} | Тип: ${info.weekType}`;
@@ -1797,24 +2107,38 @@
                 editingDiaryId = null;
                 title.textContent = 'Новая запись';
                 dateInput.value = new Date().toISOString().slice(0, 10);
-                if (data.programs.length > 0) {
-                    const firstProgramId = data.programs[0].id;
-                    document.getElementById('diaryProgramSelect').value = firstProgramId;
-                    loadDiaryDays(firstProgramId, 0);
+                // Автовыбор программы
+                let progId = data.config.favoriteProgramId;
+                if (!progId || !data.programs.some(p => p.id === progId)) {
+                    if (data.programs.length > 0) progId = data.programs[0].id;
+                }
+                if (progId) {
+                    document.getElementById('diaryProgramSelect').value = progId;
+                    loadDiaryDays(progId, 0);
                     loadDiaryExercises();
                 }
-                if (data.config.method === 'count') {
-                    document.getElementById('diaryCycleDisplay').textContent =
-                        `Цикл/неделя будут рассчитаны после сохранения (по счету тренировок).`;
-                } else {
-                    const info = getCycleInfoByDate(dateInput.value);
-                    document.getElementById('diaryCycleDisplay').textContent =
-                        `Ожидается цикл: ${info.cycle} | Неделя: ${info.weekNumber} | Тип: ${info.weekType}`;
+                if (data.config.cycleMode === 'manual' && data.config.cycles.length > 0) {
+                    const lastCycle = data.config.cycles[data.config.cycles.length - 1];
+                    cycleSelect.value = lastCycle.id;
+                    cycleSelect.dispatchEvent(new Event('change'));
+                    if (lastCycle.weeks.length > 0) {
+                        weekSelect.value = lastCycle.weeks[lastCycle.weeks.length - 1].id;
+                    }
+                }
+                if (data.config.cycleMode === 'auto') {
+                    if (data.config.method === 'count') {
+                        document.getElementById('diaryCycleDisplay').textContent =
+                            `Цикл/неделя будут рассчитаны после сохранения (по счету тренировок).`;
+                    } else {
+                        const info = getCycleInfoByDate(dateInput.value);
+                        document.getElementById('diaryCycleDisplay').textContent =
+                            `Ожидается цикл: ${info.cycle} | Неделя: ${info.weekNumber} | Тип: ${info.weekType}`;
+                    }
                 }
             }
 
             dateInput.onchange = function() {
-                if (data.config.method === 'date') {
+                if (data.config.cycleMode === 'auto' && data.config.method === 'date') {
                     const info = getCycleInfoByDate(this.value);
                     document.getElementById('diaryCycleDisplay').textContent =
                         `Ожидается цикл: ${info.cycle} | Неделя: ${info.weekNumber} | Тип: ${info.weekType}`;
@@ -1827,8 +2151,14 @@
             const select = document.getElementById('diaryProgramSelect');
             const currentVal = select.value;
             select.innerHTML = data.programs.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
-            if (currentVal && data.programs.some(p => p.id == currentVal)) { select.value = currentVal; } else if (data
-                .programs.length > 0) { select.value = data.programs[0].id; }
+            // если есть избранная, выбираем её
+            if (data.config.favoriteProgramId && data.programs.some(p => p.id === data.config.favoriteProgramId)) {
+                select.value = data.config.favoriteProgramId;
+            } else if (currentVal && data.programs.some(p => p.id == currentVal)) {
+                select.value = currentVal;
+            } else if (data.programs.length > 0) {
+                select.value = data.programs[0].id;
+            }
         }
 
         function loadDiaryDays(programId, selectedDayIndex = null) {
@@ -1935,15 +2265,39 @@
             });
             if (exercisesData.length === 0) { alert('Добавьте хотя бы один подход в упражнении'); return; }
 
+            let cycleId = null,
+                weekId = null;
+            if (data.config.cycleMode === 'manual') {
+                cycleId = Number(document.getElementById('diaryCycleSelect').value);
+                weekId = Number(document.getElementById('diaryWeekSelect').value);
+                if (!cycleId || !weekId) { alert('Выберите цикл и неделю'); return; }
+            }
+
             if (editingDiaryId !== null) {
                 const entry = data.diary.find(d => d.id === editingDiaryId);
-                if (entry) { entry.date = date;
+                if (entry) {
+                    entry.date = date;
                     entry.programId = programId;
                     entry.dayIndex = dayIndex;
-                    entry.exercises = exercisesData; }
+                    entry.exercises = exercisesData;
+                    if (data.config.cycleMode === 'manual') {
+                        entry.cycleId = cycleId;
+                        entry.weekId = weekId;
+                    }
+                }
             } else {
-                data.diary.push({ id: genId(), date: date, programId: programId, dayIndex: dayIndex,
-                    exercises: exercisesData });
+                const newEntry = {
+                    id: genId(),
+                    date: date,
+                    programId: programId,
+                    dayIndex: dayIndex,
+                    exercises: exercisesData
+                };
+                if (data.config.cycleMode === 'manual') {
+                    newEntry.cycleId = cycleId;
+                    newEntry.weekId = weekId;
+                }
+                data.diary.push(newEntry);
             }
             saveData();
             renderDiary();
@@ -1970,14 +2324,18 @@
         // ============================================================
         document.getElementById('configBtn').addEventListener('click', function() {
             const modal = document.getElementById('configModal');
+            document.getElementById('favoriteProgramSelect').value = data.config.favoriteProgramId || '';
+            document.getElementById('cycleModeSelect').value = data.config.cycleMode || 'auto';
             document.getElementById('configMethod').value = data.config.method;
             document.getElementById('configStartDate').value = data.config.startDate;
             document.getElementById('configWeekTypes').value = data.config.weekTypes.join(', ');
             document.getElementById('configWorkoutsPerWeek').value = data.config.workoutsPerWeek;
             toggleConfigFields();
+            toggleCycleModeFields();
             openModal('configModal');
         });
 
+        document.getElementById('cycleModeSelect').addEventListener('change', toggleCycleModeFields);
         document.getElementById('configMethod').addEventListener('change', toggleConfigFields);
 
         function toggleConfigFields() {
@@ -1986,26 +2344,58 @@
             document.getElementById('configCountGroup').style.display = method === 'count' ? 'block' : 'none';
         }
 
+        function toggleCycleModeFields() {
+            const mode = document.getElementById('cycleModeSelect').value;
+            document.getElementById('configAutoGroup').style.display = mode === 'auto' ? 'block' : 'none';
+        }
+
+        function populateFavoriteSelect() {
+            const select = document.getElementById('favoriteProgramSelect');
+            const currentVal = select.value;
+            select.innerHTML = '<option value="">Не выбрана</option>' +
+                data.programs.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+            if (currentVal && data.programs.some(p => p.id == currentVal)) select.value = currentVal;
+            else if (data.config.favoriteProgramId && data.programs.some(p => p.id === data.config.favoriteProgramId))
+                select.value = data.config.favoriteProgramId;
+        }
+
         document.getElementById('saveConfigBtn').addEventListener('click', function() {
+            const favoriteId = Number(document.getElementById('favoriteProgramSelect').value) || null;
+            const cycleMode = document.getElementById('cycleModeSelect').value;
             const method = document.getElementById('configMethod').value;
             const startDate = document.getElementById('configStartDate').value;
             const weekTypesStr = document.getElementById('configWeekTypes').value.trim();
             const workoutsPerWeek = parseInt(document.getElementById('configWorkoutsPerWeek').value);
 
-            if (!weekTypesStr) { alert('Укажите типы недель'); return; }
-            const weekTypes = weekTypesStr.split(',').map(s => s.trim()).filter(s => s);
-            if (weekTypes.length === 0) { alert('Введите хотя бы один тип недели'); return; }
-            if (method === 'date' && !startDate) { alert('Укажите дату начала'); return; }
-            if (method === 'count' && (isNaN(workoutsPerWeek) || workoutsPerWeek < 1)) { alert(
-                    'Укажите корректное кол-во (≥1)'); return; }
+            if (cycleMode === 'auto') {
+                if (!weekTypesStr) { alert('Укажите типы недель'); return; }
+                const weekTypes = weekTypesStr.split(',').map(s => s.trim()).filter(s => s);
+                if (weekTypes.length === 0) { alert('Введите хотя бы один тип недели'); return; }
+                if (method === 'date' && !startDate) { alert('Укажите дату начала'); return; }
+                if (method === 'count' && (isNaN(workoutsPerWeek) || workoutsPerWeek < 1)) { alert(
+                        'Укажите корректное кол-во (≥1)'); return; }
+                data.config.weekTypes = weekTypes;
+                data.config.workoutsPerWeek = workoutsPerWeek;
+                data.config.method = method;
+                data.config.startDate = startDate;
+            } else {
+                // ручной режим: если нет циклов, создаём дефолтный
+                if (data.config.cycles.length === 0) {
+                    data.config.cycles.push({
+                        id: genId(),
+                        name: 'Цикл 1',
+                        weeks: [{ id: genId(), name: 'Неделя 1', type: 'силовая' }]
+                    });
+                }
+            }
 
-            data.config.method = method;
-            data.config.startDate = startDate;
-            data.config.weekTypes = weekTypes;
-            data.config.workoutsPerWeek = workoutsPerWeek;
+            data.config.favoriteProgramId = favoriteId;
+            data.config.cycleMode = cycleMode;
             saveData();
             renderDiary();
             populateFilterOptions();
+            renderPrograms();
+            populateFavoriteSelect();
             closeModal('configModal');
         });
 
@@ -2013,9 +2403,150 @@
             const select = document.getElementById('cycleFilter');
             const current = select.value;
             select.innerHTML = '<option value="all">Все</option>';
-            data.config.weekTypes.forEach(t => { select.appendChild(new Option(t, t)); });
+            const types = data.config.weekTypes;
+            types.forEach(t => { select.appendChild(new Option(t, t)); });
             select.value = current;
+            // также заполняем фильтр для графиков
+            const weekTypeFilter = document.getElementById('weekTypeFilter');
+            const currentFilter = weekTypeFilter.value;
+            weekTypeFilter.innerHTML = '<option value="all">Все</option>';
+            types.forEach(t => { weekTypeFilter.appendChild(new Option(t, t)); });
+            if (currentFilter && types.includes(currentFilter)) weekTypeFilter.value = currentFilter;
         }
+
+        // ============================================================
+        //  CYCLES MANAGEMENT
+        // ============================================================
+        document.getElementById('manageCyclesBtn').addEventListener('click', function() {
+            if (data.config.cycleMode !== 'manual') {
+                alert('Ручное управление циклами доступно только в ручном режиме. Переключите режим в настройках.');
+                return;
+            }
+            renderCyclesList();
+            openModal('cyclesModal');
+        });
+
+        function renderCyclesList() {
+            const container = document.getElementById('cyclesListContainer');
+            let html = '';
+            data.config.cycles.forEach((cycle, ci) => {
+                html += `<div style="background:var(--bg-color);padding:12px;border-radius:var(--radius-md);margin-bottom:12px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                        <input type="text" value="${cycle.name}" data-cycle-id="${cycle.id}" class="cycle-name-input" style="flex:1;min-width:120px;font-weight:600;">
+                        <button class="btn btn-sm btn-danger" onclick="deleteCycle(${cycle.id})">🗑️ Удалить цикл</button>
+                    </div>
+                    <div style="margin-top:10px;">
+                        ${cycle.weeks.map((week, wi) => `
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap;">
+                                <input type="text" value="${week.name}" data-week-id="${week.id}" class="week-name-input" style="flex:1;min-width:100px;">
+                                <select data-week-id="${week.id}" class="week-type-select">
+                                    ${data.config.weekTypes.map(t => `<option value="${t}" ${t === week.type ? 'selected' : ''}>${t}</option>`).join('')}
+                                </select>
+                                <button class="btn btn-sm btn-danger" onclick="deleteWeek(${cycle.id}, ${week.id})">✕</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <button class="btn btn-sm btn-outline" onclick="addWeek(${cycle.id})" style="margin-top:8px;">+ Добавить неделю</button>
+                </div>`;
+            });
+            container.innerHTML = html;
+
+            // Сохраняем изменения названий циклов
+            container.querySelectorAll('.cycle-name-input').forEach(inp => {
+                inp.addEventListener('change', function() {
+                    const id = Number(this.dataset.cycleId);
+                    const cycle = data.config.cycles.find(c => c.id === id);
+                    if (cycle) {
+                        cycle.name = this.value.trim() || 'Цикл';
+                        saveData();
+                        renderDiary();
+                        renderCycleTabs();
+                    }
+                });
+            });
+            // Сохраняем изменения названий и типов недель
+            container.querySelectorAll('.week-name-input').forEach(inp => {
+                inp.addEventListener('change', function() {
+                    const id = Number(this.dataset.weekId);
+                    data.config.cycles.forEach(c => {
+                        const week = c.weeks.find(w => w.id === id);
+                        if (week) {
+                            week.name = this.value.trim() || 'Неделя';
+                            saveData();
+                            renderDiary();
+                            renderCycleTabs();
+                        }
+                    });
+                });
+            });
+            container.querySelectorAll('.week-type-select').forEach(sel => {
+                sel.addEventListener('change', function() {
+                    const id = Number(this.dataset.weekId);
+                    data.config.cycles.forEach(c => {
+                        const week = c.weeks.find(w => w.id === id);
+                        if (week) {
+                            week.type = this.value;
+                            saveData();
+                            renderDiary();
+                            renderCycleTabs();
+                        }
+                    });
+                });
+            });
+        }
+
+        window.deleteCycle = function(id) {
+            if (!confirm('Удалить цикл и все его недели?')) return;
+            data.config.cycles = data.config.cycles.filter(c => c.id !== id);
+            // Удаляем записи дневника, привязанные к этому циклу
+            data.diary = data.diary.filter(d => d.cycleId !== id);
+            saveData();
+            renderCyclesList();
+            renderDiary();
+            renderCycleTabs();
+        };
+
+        window.addWeek = function(cycleId) {
+            const cycle = data.config.cycles.find(c => c.id === cycleId);
+            if (cycle) {
+                const newWeek = {
+                    id: genId(),
+                    name: `Неделя ${cycle.weeks.length + 1}`,
+                    type: data.config.weekTypes[0] || 'силовая'
+                };
+                cycle.weeks.push(newWeek);
+                saveData();
+                renderCyclesList();
+                renderDiary();
+                renderCycleTabs();
+            }
+        };
+
+        window.deleteWeek = function(cycleId, weekId) {
+            if (!confirm('Удалить неделю и все записи в ней?')) return;
+            const cycle = data.config.cycles.find(c => c.id === cycleId);
+            if (cycle) {
+                cycle.weeks = cycle.weeks.filter(w => w.id !== weekId);
+                data.diary = data.diary.filter(d => d.weekId !== weekId);
+                saveData();
+                renderCyclesList();
+                renderDiary();
+                renderCycleTabs();
+            }
+        };
+
+        document.getElementById('addCycleBtn').addEventListener('click', function() {
+            const newCycle = {
+                id: genId(),
+                name: `Цикл ${data.config.cycles.length + 1}`,
+                weeks: [{ id: genId(), name: 'Неделя 1', type: data.config.weekTypes[0] || 'силовая' }]
+            };
+            data.config.cycles.push(newCycle);
+            saveData();
+            renderCyclesList();
+            renderDiary();
+            renderCycleTabs();
+        });
 
         // ============================================================
         //  MEASUREMENTS
@@ -2133,59 +2664,146 @@
             populateDiaryProgramSelect();
             populateFilterOptions();
             populateMetricsSelect();
+            populateFavoriteSelect();
         }
 
         function updateExerciseChart() {
             const exName = document.getElementById('exerciseSelect').value;
             const metric = document.getElementById('metricSelect').value;
+            const weekTypeFilter = document.getElementById('weekTypeFilter').value;
             if (exerciseChartInstance) exerciseChartInstance.destroy();
             if (!exName) return;
 
-            const entries = data.diary.filter(entry => entry.exercises.some(ex => ex.exerciseName === exName))
+            let entries = data.diary.filter(entry => entry.exercises.some(ex => ex.exerciseName === exName))
                 .sort((a, b) => a.date.localeCompare(b.date));
+
+            // Фильтр по типу недели
+            if (weekTypeFilter !== 'all') {
+                entries = entries.filter(entry => {
+                    const info = getCycleInfo(entry);
+                    return info.weekType === weekTypeFilter;
+                });
+            }
+
             if (entries.length === 0) return;
 
-            const values = entries.map(entry => {
-                const ex = entry.exercises.find(e => e.exerciseName === exName);
-                if (!ex || ex.sets.length === 0) return 0;
-                if (metric === 'maxWeight') return Math.max(...ex.sets.map(s => s.weight));
-                if (metric === 'avgWeight') return ex.sets.reduce((sum, s) => sum + s.weight, 0) / ex.sets.length;
-                if (metric === 'totalVolume') return ex.sets.reduce((sum, s) => sum + s.weight * s.reps, 0);
-                return 0;
-            });
-
             const ctx = document.getElementById('exerciseChart').getContext('2d');
-            exerciseChartInstance = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: entries.map(e => new Date(e.date).toLocaleDateString('ru-RU')),
-                    datasets: [{
-                        label: `${exName} (${metric})`,
-                        data: values,
-                        borderColor: '#10b981',
-                        backgroundColor: 'rgba(16,185,129,0.1)',
-                        fill: true,
-                        tension: 0.3,
-                        pointRadius: 4
-                    }]
-                },
-                options: { responsive: true, maintainAspectRatio: false }
-            });
+
+            if (metric === 'weightAndReps') {
+                // Отображаем две линии: вес и повторения
+                const weightData = entries.map(entry => {
+                    const ex = entry.exercises.find(e => e.exerciseName === exName);
+                    if (!ex || ex.sets.length === 0) return 0;
+                    return Math.max(...ex.sets.map(s => s.weight));
+                });
+                const repsData = entries.map(entry => {
+                    const ex = entry.exercises.find(e => e.exerciseName === exName);
+                    if (!ex || ex.sets.length === 0) return 0;
+                    return Math.max(...ex.sets.map(s => s.reps));
+                });
+                exerciseChartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: entries.map(e => new Date(e.date).toLocaleDateString('ru-RU')),
+                        datasets: [{
+                            label: 'Макс. вес (кг)',
+                            data: weightData,
+                            borderColor: '#4f46e5',
+                            backgroundColor: 'rgba(79,70,229,0.1)',
+                            fill: false,
+                            tension: 0.3,
+                            pointRadius: 4,
+                            yAxisID: 'y'
+                        }, {
+                            label: 'Макс. повторения',
+                            data: repsData,
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16,185,129,0.1)',
+                            fill: false,
+                            tension: 0.3,
+                            pointRadius: 4,
+                            yAxisID: 'y1'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                type: 'linear',
+                                display: true,
+                                position: 'left',
+                                title: { display: true, text: 'Вес (кг)' }
+                            },
+                            y1: {
+                                type: 'linear',
+                                display: true,
+                                position: 'right',
+                                title: { display: true, text: 'Повторения' },
+                                grid: { drawOnChartArea: false }
+                            }
+                        }
+                    }
+                });
+            } else {
+                // Обычный режим
+                const values = entries.map(entry => {
+                    const ex = entry.exercises.find(e => e.exerciseName === exName);
+                    if (!ex || ex.sets.length === 0) return 0;
+                    if (metric === 'maxWeight') return Math.max(...ex.sets.map(s => s.weight));
+                    if (metric === 'avgWeight') return ex.sets.reduce((sum, s) => sum + s.weight, 0) / ex.sets
+                        .length;
+                    if (metric === 'totalVolume') return ex.sets.reduce((sum, s) => sum + s.weight * s.reps, 0);
+                    if (metric === 'maxReps') return Math.max(...ex.sets.map(s => s.reps));
+                    if (metric === 'avgReps') return ex.sets.reduce((sum, s) => sum + s.reps, 0) / ex.sets.length;
+                    if (metric === 'estimated1RM') {
+                        let maxRm = 0;
+                        ex.sets.forEach(set => {
+                            const rm = set.weight * (1 + 0.0333 * set.reps);
+                            if (rm > maxRm) maxRm = rm;
+                        });
+                        return maxRm;
+                    }
+                    return 0;
+                });
+
+                exerciseChartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: entries.map(e => new Date(e.date).toLocaleDateString('ru-RU')),
+                        datasets: [{
+                            label: `${exName} (${metric})`,
+                            data: values,
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16,185,129,0.1)',
+                            fill: true,
+                            tension: 0.3,
+                            pointRadius: 4
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            }
         }
         document.getElementById('updateChartBtn').addEventListener('click', updateExerciseChart);
 
         // ============================================================
-        //  RM CALCULATOR
+        //  RM CALCULATOR — improved best set selection
         // ============================================================
         function getBestSet(exerciseName) {
+            let bestRm = 0;
             let bestWeight = 0,
                 bestReps = 0;
             data.diary.forEach(entry => {
                 entry.exercises.forEach(ex => {
                     if (ex.exerciseName === exerciseName) {
                         ex.sets.forEach(set => {
-                            if (set.weight > bestWeight) { bestWeight = set.weight;
-                                bestReps = set.reps; }
+                            const rm = set.weight * (1 + 0.0333 * set.reps);
+                            if (rm > bestRm) {
+                                bestRm = rm;
+                                bestWeight = set.weight;
+                                bestReps = set.reps;
+                            }
                         });
                     }
                 });
@@ -2246,6 +2864,58 @@
                 document.getElementById('rmRepsTable').style.display = this.dataset.tab === 'reps' ? 'block' :
                     'none';
             });
+        });
+
+        // ============================================================
+        //  DATA EXPORT / IMPORT
+        // ============================================================
+        document.getElementById('exportDataBtn').addEventListener('click', function() {
+            const json = JSON.stringify(data, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `workout_data_${new Date().toISOString().slice(0,10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        });
+
+        document.getElementById('importDataBtn').addEventListener('click', function() {
+            document.getElementById('importFileInput').click();
+        });
+
+        document.getElementById('importFileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                try {
+                    const imported = JSON.parse(ev.target.result);
+                    if (typeof imported !== 'object' || !imported.programs || !imported.diary || !imported
+                        .measurements || !imported.config) {
+                        alert('Некорректный формат файла. Убедитесь, что это файл экспорта из этого приложения.');
+                        return;
+                    }
+                    if (!confirm('Импорт полностью заменит все текущие данные. Продолжить?')) return;
+                    data = imported;
+                    saveData();
+                    renderPrograms();
+                    renderDiary();
+                    populateAllSelects();
+                    updateExerciseChart();
+                    updateMeasurementChart();
+                    if (document.getElementById('rmExerciseSelect').options.length > 0) {
+                        document.getElementById('rmExerciseSelect').dispatchEvent(new Event('change'));
+                    }
+                    alert('Данные успешно импортированы!');
+                } catch (err) {
+                    alert('Ошибка чтения файла: ' + err.message);
+                }
+            };
+            reader.readAsText(file);
+            this.value = '';
         });
 
         // ============================================================
