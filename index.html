@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <link rel="icon" href="./logo.png" />
     <link rel="manifest" href="./manifest.json" />
     <meta name="theme-color" content="#4f46e5" />
@@ -11,14 +11,14 @@
     <link rel="apple-touch-icon" href="./logo.png" />
     <title>Дневник тренировок</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">
-    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <style>
         /* ===== RESET & VARIABLES ===== */
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
+            -webkit-tap-highlight-color: transparent;
         }
 
         :root {
@@ -33,7 +33,7 @@
             --warning: #f59e0b;
             --warning-hover: #d97706;
 
-            --bg-color: #f1f5f9;
+            --bg-color: #f8fafc;
             --surface: #ffffff;
             --text-main: #0f172a;
             --text-muted: #64748b;
@@ -42,11 +42,20 @@
             --radius-sm: 8px;
             --radius-md: 14px;
             --radius-lg: 20px;
-            --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.04);
-            --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.06);
-            --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.12);
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --shadow-md: 0 6px 16px rgba(0,0,0,0.06);
+            --shadow-lg: 0 16px 32px rgba(0,0,0,0.1);
 
-            --transition: all 0.2s ease;
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body.dark-theme {
+            --bg-color: #0f172a;
+            --surface: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --primary-light: #312e81;
         }
 
         body {
@@ -54,12 +63,14 @@
             background: var(--bg-color);
             color: var(--text-main);
             padding: 12px;
+            padding-bottom: 90px;
             line-height: 1.5;
             min-height: 100vh;
+            transition: background 0.3s, color 0.3s;
         }
 
         .app {
-            max-width: 1100px;
+            max-width: 900px;
             margin: 0 auto;
             position: relative;
         }
@@ -68,29 +79,28 @@
         nav {
             display: flex;
             gap: 6px;
-            background: var(--surface);
-            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 6px;
             border-radius: 100px;
-            box-shadow: var(--shadow-sm);
+            box-shadow: var(--shadow-md);
             margin-bottom: 20px;
             justify-content: center;
-            flex-wrap: nowrap;
             position: sticky;
             top: 12px;
-            z-index: 50;
+            z-index: 100;
             border: 1px solid var(--border-color);
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
         }
 
-        nav::-webkit-scrollbar {
-            display: none;
+        body.dark-theme nav {
+            background: rgba(30, 41, 59, 0.85);
         }
 
         nav button {
             background: transparent;
             border: none;
-            padding: 8px 16px;
+            padding: 10px 16px;
             font-size: 0.9rem;
             font-weight: 600;
             color: var(--text-muted);
@@ -98,7 +108,9 @@
             cursor: pointer;
             transition: var(--transition);
             white-space: nowrap;
-            flex: 0 0 auto;
+            flex: 1;
+            text-align: center;
+            max-width: 200px;
         }
 
         nav button.active {
@@ -108,18 +120,18 @@
         }
 
         nav button:hover:not(.active) {
-            background: var(--bg-color);
-            color: var(--text-main);
+            background: var(--primary-light);
+            color: var(--primary-dark);
         }
 
         /* ===== PAGES ===== */
         .page {
             display: none;
-            animation: fadeIn 0.3s ease;
+            animation: fadeIn 0.25s ease-out;
             background: var(--surface);
             border-radius: var(--radius-lg);
             padding: 20px 16px;
-            box-shadow: var(--shadow-md);
+            box-shadow: var(--shadow-sm);
             border: 1px solid var(--border-color);
         }
 
@@ -128,25 +140,21 @@
         }
 
         @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(8px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         h2 {
-            font-size: 1.5rem;
+            font-size: 1.35rem;
             margin-bottom: 18px;
             display: flex;
             align-items: center;
+            justify-content: space-between;
             gap: 12px;
             flex-wrap: wrap;
-            font-weight: 700;
+            font-weight: 800;
             color: var(--text-main);
+            letter-spacing: -0.02em;
         }
 
         /* ===== BUTTONS ===== */
@@ -154,12 +162,12 @@
             background: var(--primary);
             color: white;
             border: none;
-            padding: 8px 18px;
+            padding: 9px 18px;
             border-radius: 100px;
             font-weight: 600;
             cursor: pointer;
             transition: var(--transition);
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -170,70 +178,38 @@
         .btn:hover {
             background: var(--primary-hover);
             transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
         }
 
-        .btn:active {
-            transform: translateY(0);
-        }
+        .btn:active { transform: translateY(0); }
 
-        .btn-danger {
-            background: var(--danger);
-        }
-        .btn-danger:hover {
-            background: var(--danger-hover);
-            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
-        }
+        .btn-danger { background: #fee2e2; color: var(--danger); }
+        .btn-danger:hover { background: var(--danger); color: white; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25); }
 
-        .btn-success {
-            background: var(--success);
-        }
-        .btn-success:hover {
-            background: var(--success-hover);
-            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
-        }
+        .btn-success { background: var(--success); color: white; }
+        .btn-success:hover { background: var(--success-hover); box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25); }
 
-        .btn-warning {
-            background: var(--warning);
-            color: #fff;
-        }
-        .btn-warning:hover {
-            background: var(--warning-hover);
-            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2);
-        }
+        .btn-warning { background: #fef3c7; color: var(--warning-hover); }
+        .btn-warning:hover { background: var(--warning); color: white; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25); }
 
-        .btn-sm {
-            padding: 5px 14px;
-            font-size: 0.8rem;
-        }
+        .btn-sm { padding: 6px 14px; font-size: 0.8rem; border-radius: 8px; }
 
         .btn-outline {
-            background: transparent;
-            border: 2px solid var(--border-color);
+            background: var(--surface);
+            border: 1px solid var(--border-color);
             color: var(--text-main);
-            box-shadow: none;
         }
 
-        .btn-outline:hover {
-            background: var(--bg-color);
-            border-color: #cbd5e1;
-            box-shadow: none;
-            transform: translateY(-1px);
-        }
-
-        .btn-block {
-            width: 100%;
-            justify-content: center;
-        }
+        .btn-outline:hover { background: var(--bg-color); border-color: #cbd5e1; transform: translateY(-1px); }
+        .btn-block { width: 100%; justify-content: center; }
 
         /* ===== FORMS ===== */
-        input,
-        select {
+        input, select {
             width: 100%;
             padding: 10px 14px;
             border: 1px solid var(--border-color);
             border-radius: var(--radius-sm);
-            font-size: 0.95rem;
+            font-size: 0.92rem;
             font-family: inherit;
             color: var(--text-main);
             background: var(--surface);
@@ -242,8 +218,7 @@
             appearance: none;
         }
 
-        input:focus,
-        select:focus {
+        input:focus, select:focus {
             outline: none;
             border-color: var(--primary);
             box-shadow: 0 0 0 3px var(--primary-light);
@@ -253,16 +228,18 @@
             display: block;
             font-weight: 600;
             margin: 14px 0 6px;
-            font-size: 0.9rem;
-            color: var(--text-main);
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
         }
 
-        /* ===== CARDS ===== */
+        /* ===== CARDS & GRIDS ===== */
         .card {
             background: var(--surface);
             border-radius: var(--radius-md);
-            padding: 18px 16px;
-            margin-bottom: 18px;
+            padding: 16px;
+            margin-bottom: 16px;
             border: 1px solid var(--border-color);
             box-shadow: var(--shadow-sm);
         }
@@ -276,7 +253,6 @@
             gap: 10px;
         }
 
-        /* ===== PROGRAMS ===== */
         .program-grid {
             display: grid;
             grid-template-columns: 1fr;
@@ -285,30 +261,31 @@
         }
 
         .program-item {
-            background: var(--bg-color);
+            background: var(--surface);
             border-radius: var(--radius-md);
             padding: 18px 16px;
             border: 1px solid var(--border-color);
             transition: var(--transition);
             display: flex;
             flex-direction: column;
+            box-shadow: var(--shadow-sm);
         }
 
-        .program-item:hover {
-            box-shadow: var(--shadow-md);
-            transform: translateY(-2px);
-            background: var(--surface);
-        }
+        .program-item:hover { box-shadow: var(--shadow-md); border-color: #cbd5e1; }
 
         .program-item h3 {
-            font-size: 1.2rem;
-            margin-bottom: 10px;
-            color: var(--primary);
+            font-size: 1.15rem;
+            margin-bottom: 12px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
         }
 
         .program-item .days-list {
             margin: 8px 0;
-            padding-left: 18px;
+            padding-left: 0;
+            list-style: none;
             color: var(--text-muted);
             flex-grow: 1;
             line-height: 1.5;
@@ -316,7 +293,10 @@
         }
 
         .program-item .days-list li {
-            margin-bottom: 4px;
+            margin-bottom: 8px;
+            background: var(--bg-color);
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
         }
 
         .program-item .actions {
@@ -332,43 +312,46 @@
         .diary-cycle-tabs {
             display: flex;
             gap: 6px;
-            flex-wrap: wrap;
+            overflow-x: auto;
             margin-bottom: 16px;
             background: var(--bg-color);
-            padding: 8px 12px;
-            border-radius: var(--radius-md);
+            padding: 6px;
+            border-radius: 100px;
+            border: 1px solid var(--border-color);
         }
+
+        .diary-cycle-tabs::-webkit-scrollbar { display: none; }
 
         .diary-cycle-tabs button {
             background: transparent;
             border: none;
-            padding: 6px 16px;
+            padding: 6px 14px;
             border-radius: 100px;
             font-weight: 600;
             color: var(--text-muted);
             cursor: pointer;
             transition: var(--transition);
-            font-size: 0.85rem;
+            font-size: 0.82rem;
+            white-space: nowrap;
         }
 
         .diary-cycle-tabs button.active {
-            background: var(--primary);
-            color: white;
+            background: var(--surface);
+            color: var(--primary);
+            box-shadow: var(--shadow-sm);
         }
 
-        .diary-cycle-container {
-            margin-bottom: 28px;
-        }
+        .diary-cycle-container { margin-bottom: 20px; }
 
         .diary-cycle-header {
             background: linear-gradient(135deg, var(--primary) 0%, #6366f1 100%);
             color: white;
-            padding: 12px 18px;
+            padding: 10px 16px;
             border-radius: var(--radius-md);
             font-weight: 700;
-            font-size: 1.1rem;
-            margin: 26px 0 14px 0;
-            box-shadow: var(--shadow-sm);
+            font-size: 1rem;
+            margin: 16px 0 12px 0;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.15);
             display: flex;
             align-items: center;
             gap: 8px;
@@ -376,20 +359,21 @@
 
         .diary-week-container {
             background: var(--bg-color);
-            padding: 16px;
+            padding: 12px;
             border-radius: var(--radius-md);
-            margin-bottom: 18px;
+            margin-bottom: 16px;
             border: 1px solid var(--border-color);
         }
 
         .diary-week-header {
-            font-weight: 600;
-            font-size: 0.95rem;
-            margin-bottom: 14px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 12px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             color: var(--text-main);
+            padding: 0 4px;
         }
 
         .diary-entry {
@@ -401,190 +385,186 @@
             box-shadow: var(--shadow-sm);
             transition: var(--transition);
             position: relative;
-            overflow: hidden;
         }
 
-        .diary-entry:last-child {
-            margin-bottom: 0;
-        }
-
-        .diary-entry::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            top: 0;
-            bottom: 0;
-            width: 4px;
-            background: var(--primary);
-        }
+        .diary-entry:last-child { margin-bottom: 0; }
 
         .diary-entry .date {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
             background: var(--primary-light);
             color: var(--primary-hover);
-            padding: 2px 10px;
+            padding: 3px 10px;
             border-radius: 100px;
-            font-weight: 600;
-            font-size: 0.8rem;
-            margin-right: 8px;
-        }
-
-        .diary-entry .day-name {
             font-weight: 700;
-            font-size: 1.05rem;
-            color: var(--text-main);
+            font-size: 0.78rem;
         }
 
-        .diary-entry .program-subname {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            font-weight: 500;
-            margin-left: 4px;
-        }
+        body.dark-theme .diary-entry .date { color: #a5b4fc; }
 
-        .diary-entry .exercises {
-            margin-top: 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
+        .diary-entry .day-name { font-weight: 700; font-size: 1rem; color: var(--text-main); }
+        .diary-entry .exercises { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
 
         .diary-entry .exercise-item {
             background: var(--bg-color);
-            padding: 12px 14px;
+            padding: 10px 12px;
             border-radius: var(--radius-sm);
             border: 1px solid var(--border-color);
         }
 
         .diary-entry .exercise-item strong.ex-title {
-            display: block;
-            margin-bottom: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 6px;
             color: var(--text-main);
-            font-size: 0.95rem;
+            font-size: 0.9rem;
             font-weight: 600;
+            flex-wrap: wrap;
         }
 
         .set-badge {
             background: var(--surface);
             color: var(--text-main);
-            padding: 4px 10px;
-            border-radius: 8px;
-            font-size: 0.85rem;
-            margin: 3px 6px 3px 0;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            margin: 2px 4px 2px 0;
             display: inline-flex;
             align-items: center;
             border: 1px solid var(--border-color);
             font-weight: 500;
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
         }
 
-        .set-badge .set-index {
+        .set-badge .set-index { color: var(--text-muted); font-size: 0.7rem; font-weight: 700; margin-right: 6px; }
+        .set-badge strong { font-weight: 700; color: var(--primary); }
+        .set-badge .set-x { color: var(--text-muted); margin: 0 4px; font-size: 0.75rem; }
+
+        .volume-tag {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--success);
+            background: rgba(16, 185, 129, 0.1);
+            padding: 2px 8px;
+            border-radius: 100px;
+        }
+
+        .pr-badge {
+            background: #fef3c7;
+            color: #d97706;
+            padding: 2px 8px;
+            border-radius: 100px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            border: 1px solid #fde68a;
+        }
+
+        body.dark-theme .pr-badge {
+            background: #78350f;
+            color: #fef3c7;
+            border-color: #92400e;
+        }
+
+        .diary-note {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
             background: var(--bg-color);
-            color: var(--text-muted);
-            font-size: 0.7rem;
-            font-weight: 700;
-            padding: 2px 5px;
-            border-radius: 4px;
-            margin-right: 8px;
-        }
-
-        .set-badge strong {
-            font-weight: 700;
-            font-size: 1rem;
-            color: var(--text-main);
-        }
-
-        .set-badge .set-x {
-            color: var(--text-muted);
-            margin: 0 5px;
-            font-size: 0.8rem;
-            font-weight: normal;
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            border-left: 3px solid var(--primary);
+            font-style: italic;
         }
 
         .cycle-badge {
-            background: var(--primary);
-            color: white;
-            padding: 2px 10px;
-            border-radius: 100px;
-            font-size: 0.75rem;
-            margin-left: 6px;
-            display: inline-block;
-        }
-
-        .config-info {
             background: var(--primary-light);
             color: var(--primary-hover);
+            padding: 2px 8px;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        body.dark-theme .cycle-badge { color: #a5b4fc; }
+
+        .config-info {
+            background: var(--bg-color);
+            color: var(--text-muted);
             border-radius: var(--radius-md);
-            padding: 12px 16px;
-            margin-bottom: 18px;
-            font-size: 0.85rem;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+            font-size: 0.82rem;
             font-weight: 500;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-wrap: wrap;
+            border: 1px solid var(--border-color);
         }
 
         .filter-bar {
             display: flex;
-            gap: 10px;
+            gap: 8px;
             flex-wrap: wrap;
             align-items: center;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
             background: var(--bg-color);
-            padding: 12px 14px;
-            border-radius: var(--radius-md);
-        }
-
-        .filter-bar label {
-            margin: 0;
-            font-size: 0.85rem;
-        }
-
-        .filter-bar select {
-            width: auto;
-            flex: 1;
-            min-width: 120px;
             padding: 8px 12px;
-            font-size: 0.85rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
         }
+
+        .filter-bar select { width: auto; flex: 1; min-width: 120px; padding: 6px 10px; font-size: 0.85rem; }
+
+        /* ===== REST TIMER WIDGET ===== */
+        .rest-timer-widget {
+            position: fixed;
+            bottom: 85px;
+            right: 16px;
+            background: var(--surface);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-lg);
+            border-radius: var(--radius-md);
+            padding: 10px 14px;
+            z-index: 900;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition);
+        }
+
+        .timer-display {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--primary);
+            min-width: 50px;
+        }
+
+        .timer-quick-btns { display: flex; gap: 4px; }
 
         /* ===== STATS ===== */
         .stats-controls {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 10px;
             align-items: flex-end;
             margin-bottom: 16px;
             background: var(--bg-color);
-            padding: 14px 16px;
+            padding: 12px;
             border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
         }
 
-        .stats-controls>div {
-            flex: 1;
-            min-width: 140px;
-        }
-
-        .stats-controls label {
-            margin-top: 0;
-            font-size: 0.8rem;
-        }
-
-        .stats-controls input,
-        .stats-controls select {
-            padding: 8px 12px;
-            font-size: 0.85rem;
-        }
+        .stats-controls label { margin-top: 0; font-size: 0.75rem; }
+        .stats-controls input, .stats-controls select { padding: 8px 10px; font-size: 0.85rem; }
 
         .chart-container {
             background: var(--surface);
             border-radius: var(--radius-md);
-            padding: 14px;
-            margin: 14px 0;
+            padding: 12px;
+            margin: 10px 0;
             border: 1px solid var(--border-color);
             position: relative;
-            min-height: 200px;
+            min-height: 220px;
         }
 
         /* ===== MODALS ===== */
@@ -594,8 +574,9 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(15, 23, 42, 0.55);
+            background: rgba(15, 23, 42, 0.5);
             backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
             display: none;
             align-items: center;
             justify-content: center;
@@ -603,38 +584,31 @@
             padding: 16px;
         }
 
-        .modal.show {
-            display: flex;
-        }
+        .modal.show { display: flex; }
 
         .modal-content {
             background: var(--surface);
             border-radius: var(--radius-lg);
-            padding: 24px 20px;
-            max-width: 600px;
+            padding: 20px;
+            max-width: 550px;
             width: 100%;
-            max-height: 94vh;
+            max-height: 90vh;
             overflow-y: auto;
             box-shadow: var(--shadow-lg);
-            animation: slideUp 0.25s ease;
+            animation: slideUp 0.2s ease-out;
+            border: 1px solid var(--border-color);
         }
 
         @keyframes slideUp {
-            from {
-                transform: translateY(24px) scale(0.96);
-                opacity: 0;
-            }
-            to {
-                transform: translateY(0) scale(1);
-                opacity: 1;
-            }
+            from { transform: translateY(12px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
         }
 
         .modal-content h3 {
-            margin-bottom: 18px;
-            font-size: 1.4rem;
-            color: var(--primary);
-            border-bottom: 2px solid var(--bg-color);
+            margin-bottom: 16px;
+            font-size: 1.25rem;
+            color: var(--text-main);
+            border-bottom: 1px solid var(--border-color);
             padding-bottom: 10px;
         }
 
@@ -642,395 +616,164 @@
             float: right;
             background: none;
             border: none;
-            font-size: 1.6rem;
+            font-size: 1.4rem;
             color: var(--text-muted);
             cursor: pointer;
             padding: 0 4px;
             line-height: 1;
-            transition: var(--transition);
-        }
-
-        .modal-content .modal-close-btn:hover {
-            color: var(--text-main);
         }
 
         .day-block {
             background: var(--bg-color);
             border-radius: var(--radius-md);
-            padding: 16px;
+            padding: 14px;
             margin: 12px 0;
             border: 1px solid var(--border-color);
         }
 
-        .exercise-row,
-        .set-row {
+        .exercise-row, .set-row {
             display: flex;
-            gap: 10px;
+            gap: 8px;
             align-items: center;
             margin: 8px 0;
-            flex-wrap: wrap;
         }
 
-        .exercise-row input,
-        .set-row input {
+        .exercise-row input, .set-row input {
             flex: 1;
-            min-width: 100px;
-            margin: 0;
-            padding: 8px 12px;
+            min-width: 0;
+            padding: 8px 10px;
             font-size: 0.85rem;
         }
 
-        .exercise-row .btn,
-        .set-row .btn {
-            flex-shrink: 0;
-        }
-
-        /* ===== RM TABLE ===== */
-        .rm-table {
+        /* ===== RM TABLE & TABLES ===== */
+        .rm-table, .measurement-history-table {
             width: 100%;
             border-collapse: collapse;
             font-size: 0.85rem;
             margin-top: 12px;
         }
 
-        .rm-table th {
+        .rm-table th, .measurement-history-table th {
             background: var(--bg-color);
-            padding: 8px 12px;
+            padding: 8px;
             text-align: left;
             font-weight: 600;
         }
 
-        .rm-table td {
-            padding: 8px 12px;
+        .rm-table td, .measurement-history-table td {
+            padding: 8px;
             border-bottom: 1px solid var(--border-color);
         }
 
         .rm-result {
-            font-size: 1.4rem;
-            font-weight: 700;
+            font-size: 1.25rem;
+            font-weight: 800;
             color: var(--success);
-            margin: 14px 0;
+            margin: 12px 0;
             text-align: center;
-            background: var(--bg-color);
-            padding: 14px;
+            background: rgba(16, 185, 129, 0.1);
+            padding: 12px;
             border-radius: var(--radius-md);
+            border: 1px solid var(--success);
         }
 
         .rm-tabs {
             display: flex;
-            gap: 10px;
-            margin: 16px 0 12px;
-            border-bottom: 2px solid var(--border-color);
-            padding-bottom: 10px;
-            flex-wrap: wrap;
+            gap: 6px;
+            margin: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
         }
 
         .rm-tabs button {
             background: transparent;
             border: none;
-            padding: 6px 14px;
+            padding: 6px 12px;
             border-radius: 100px;
             cursor: pointer;
             font-weight: 600;
             color: var(--text-muted);
-            transition: var(--transition);
-            font-size: 0.85rem;
+            font-size: 0.8rem;
         }
 
-        .rm-tabs button.active {
-            background: var(--primary-light);
-            color: var(--primary-hover);
-        }
+        .rm-tabs button.active { background: var(--primary-light); color: var(--primary-hover); }
 
         .metric-tag {
             display: inline-flex;
             align-items: center;
             background: var(--surface);
             border: 1px solid var(--border-color);
-            padding: 4px 12px;
+            padding: 4px 10px;
             border-radius: 100px;
-            margin: 4px;
-            font-size: 0.85rem;
+            margin: 3px;
+            font-size: 0.8rem;
             font-weight: 500;
-            box-shadow: var(--shadow-sm);
         }
 
-        .metric-tag .del-metric {
-            margin-left: 8px;
-            cursor: pointer;
-            color: var(--text-muted);
-            font-weight: bold;
-            transition: var(--transition);
-        }
+        .metric-tag .del-metric { margin-left: 6px; cursor: pointer; color: var(--text-muted); }
+        .metric-tag .del-metric:hover { color: var(--danger); }
 
-        .metric-tag .del-metric:hover {
-            color: var(--danger);
-        }
-
-        /* ===== MEASUREMENT HISTORY TABLE ===== */
-        .measurement-history-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.85rem;
-        }
-
-        .measurement-history-table th {
-            background: var(--bg-color);
-            padding: 8px 10px;
-            text-align: left;
-            font-weight: 600;
-            position: sticky;
-            top: 0;
-            z-index: 2;
-        }
-
-        .measurement-history-table td {
-            padding: 8px 10px;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .measurement-history-table .del-row-btn {
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            cursor: pointer;
-            font-size: 1rem;
-            transition: var(--transition);
-            padding: 0 4px;
-        }
-
-        .measurement-history-table .del-row-btn:hover {
-            color: var(--danger);
-        }
-
-        .history-modal-content {
-            max-width: 700px;
-        }
-
-        .history-modal-content .table-wrap {
-            max-height: 50vh;
+        .table-wrap {
+            max-height: 45vh;
             overflow-y: auto;
             border-radius: var(--radius-sm);
             border: 1px solid var(--border-color);
         }
 
-        /* ===== DATA MANAGEMENT ===== */
-        .data-management .btn {
-            min-width: 140px;
-            justify-content: center;
+        /* ===== TOAST NOTIFICATIONS ===== */
+        #toastContainer {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .toast {
+            background: var(--surface);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 10px 16px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            font-size: 0.88rem;
+            font-weight: 600;
+            animation: fadeIn 0.2s ease-out;
         }
 
         /* ===== RESPONSIVE ===== */
-        @media (min-width: 640px) {
-            body {
-                padding: 24px;
+        @media (max-width: 640px) {
+            body { padding: 10px 10px 90px 10px; }
+            nav {
+                position: fixed;
+                top: auto;
+                bottom: 10px;
+                left: 10px;
+                right: 10px;
+                margin-bottom: 0;
+                border-radius: 20px;
+                box-shadow: 0 8px 24px rgba(0,0,0,0.15);
             }
-
-            .page {
-                padding: 28px 30px;
-            }
-
-            .program-grid {
-                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            }
-
-            .modal-content {
-                padding: 32px 36px;
-            }
-        }
-
-        @media (max-width: 480px) {
-            body {
-                padding: 8px;
-            }
-
-            .page {
-                padding: 14px 12px;
-                border-radius: var(--radius-md);
-            }
-
-            h2 {
-                font-size: 1.2rem;
-                gap: 8px;
-            }
-
-            .btn {
-                padding: 6px 14px;
-                font-size: 0.8rem;
-            }
-
-            .btn-sm {
-                padding: 4px 10px;
-                font-size: 0.72rem;
-            }
-
-            .modal {
-                padding: 8px;
-            }
-
-            .modal-content {
-                padding: 18px 14px;
-                border-radius: var(--radius-md);
-                max-height: 96vh;
-            }
-
-            .modal-content h3 {
-                font-size: 1.2rem;
-            }
-
-            .stats-controls {
-                padding: 10px 12px;
-                gap: 8px;
-            }
-
-            .stats-controls>div {
-                min-width: 100%;
-            }
-
-            .stats-controls label {
-                font-size: 0.75rem;
-            }
-
-            .filter-bar {
-                padding: 10px 12px;
-                gap: 8px;
-            }
-
-            .filter-bar select {
-                min-width: 80px;
-                font-size: 0.8rem;
-            }
-
-            .diary-cycle-header {
-                font-size: 0.95rem;
-                padding: 10px 12px;
-                margin: 20px 0 10px 0;
-            }
-
-            .diary-week-container {
-                padding: 10px;
-                margin-bottom: 12px;
-            }
-
-            .diary-week-header {
-                font-size: 0.85rem;
-                margin-bottom: 8px;
-            }
-
-            .diary-entry {
-                padding: 12px;
-            }
-
-            .set-badge {
-                font-size: 0.78rem;
-                padding: 3px 8px;
-            }
-            .set-badge strong {
-                font-size: 0.88rem;
-            }
-            .set-badge .set-index {
-                font-size: 0.65rem;
-                padding: 1px 4px;
-                margin-right: 6px;
-            }
-
-            .rm-result {
-                font-size: 1.2rem;
-                padding: 12px;
-            }
-
-            .chart-container {
-                padding: 10px;
-                min-height: 160px;
-            }
-
-            .program-item {
-                padding: 14px 12px;
-            }
-
-            .program-item h3 {
-                font-size: 1.05rem;
-            }
-
-            .day-block {
-                padding: 12px;
-            }
-
-            .exercise-row,
-            .set-row {
-                gap: 6px;
-            }
-
-            .exercise-row input,
-            .set-row input {
-                min-width: 60px;
-                padding: 6px 8px;
-                font-size: 0.8rem;
-            }
-
-            .card {
-                padding: 14px 12px;
-                margin-bottom: 14px;
-            }
-
-            .card-header {
-                flex-direction: column;
-                align-items: stretch;
-                gap: 8px;
-            }
-
-            .card-header .btn {
-                width: 100%;
-                justify-content: center;
-            }
-
-            .rm-tabs button {
-                font-size: 0.78rem;
-                padding: 4px 10px;
-            }
-
-            .history-modal-content .table-wrap {
-                max-height: 40vh;
-            }
-
-            .measurement-history-table {
-                font-size: 0.75rem;
-            }
-
-            .measurement-history-table th,
-            .measurement-history-table td {
-                padding: 6px 8px;
-            }
-
-            .data-management {
-                flex-direction: column;
-                align-items: stretch;
-            }
-            .data-management .btn {
-                width: 100%;
-            }
-
-            .diary-cycle-tabs button {
-                font-size: 0.75rem;
-                padding: 4px 12px;
-            }
-        }
-
-        @media (max-width: 380px) {
-            nav button {
-                font-size: 0.7rem;
-                padding: 5px 10px;
-            }
+            nav button { padding: 12px 8px; font-size: 0.82rem; }
+            .page { padding: 16px 12px; border-radius: var(--radius-md); }
+            h2 { font-size: 1.2rem; }
+            .btn { padding: 8px 14px; font-size: 0.82rem; }
+            .rest-timer-widget { bottom: 75px; right: 10px; left: 10px; justify-content: space-between; }
         }
     </style>
 </head>
 <body>
+    <div id="toastContainer"></div>
+
     <div class="app">
         <!-- NAV -->
         <nav>
             <button data-page="programs">📋 Программы</button>
             <button class="active" data-page="diary">📝 Дневник</button>
             <button data-page="stats">📊 Статистика</button>
+            <button id="themeToggleBtn" style="flex:0 0 auto; max-width:45px;" title="Переключить тему">🌙</button>
         </nav>
 
         <!-- PAGE: PROGRAMS -->
@@ -1044,22 +787,21 @@
         <!-- PAGE: DIARY -->
         <div id="page-diary" class="page active">
             <h2>
-                Дневник тренировок
-                <button class="btn" id="addEntryBtn">+ Запись</button>
-                <button class="btn btn-outline" id="configBtn">⚙️ Настройки</button>
-                <button class="btn btn-outline" id="manageCyclesBtn">🔄 Управление циклами</button>
+                Дневник
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button class="btn" id="addEntryBtn">+ Запись</button>
+                    <button class="btn btn-outline btn-sm" id="configBtn">⚙️</button>
+                    <button class="btn btn-outline btn-sm" id="manageCyclesBtn">🔄 Циклы</button>
+                </div>
             </h2>
             <div id="configInfo" class="config-info"></div>
-            <div class="diary-cycle-tabs" id="cycleTabsContainer">
-                <!-- заполняется динамически -->
-            </div>
+            <div class="diary-cycle-tabs" id="cycleTabsContainer"></div>
             <div class="filter-bar">
-                <label style="margin:0;">Фильтр по неделе:</label>
-                <select id="cycleFilter" style="width:auto;flex:1;min-width:120px;">
+                <label style="margin:0;">Тип недели:</label>
+                <select id="cycleFilter">
                     <option value="all">Все</option>
                 </select>
-                <button class="btn btn-sm" id="applyFilterBtn">Применить</button>
-                <button class="btn btn-sm btn-outline" id="clearFilterBtn">Сбросить</button>
+                <button class="btn btn-sm btn-outline" id="clearFilterBtn">Сброс</button>
             </div>
             <div id="diaryContainer"></div>
         </div>
@@ -1069,7 +811,7 @@
             <h2>Инфографика</h2>
 
             <div class="card">
-                <h3>Прогресс упражнения</h3>
+                <h3 style="margin-bottom:12px;font-size:1.05rem;">Прогресс упражнения</h3>
                 <div class="stats-controls">
                     <div>
                         <label>Упражнение</label>
@@ -1078,13 +820,10 @@
                     <div>
                         <label>Показатель</label>
                         <select id="metricSelect">
+                            <option value="weightAndReps" selected>Вес + Повторения (лучший подход)</option>
                             <option value="maxWeight">Макс. вес</option>
-                            <option value="avgWeight">Ср. вес</option>
                             <option value="totalVolume">Общий объём</option>
-                            <option value="maxReps">Макс. повторения</option>
-                            <option value="avgReps">Ср. повторения</option>
-                            <option value="estimated1RM" selected>1ПМ (оценка)</option>
-                            <option value="weightAndReps">Вес + Повторения</option>
+                            <option value="estimated1RM">1ПМ (оценка)</option>
                         </select>
                     </div>
                     <div>
@@ -1093,41 +832,36 @@
                             <option value="all">Все</option>
                         </select>
                     </div>
-                    <button class="btn" id="updateChartBtn">Построить</button>
-                </div>
-                <div style="font-size:0.8rem; color:var(--text-muted); margin-top:-8px; margin-bottom:12px;">
-                    ⚡ Для отслеживания силы рекомендуется <strong>1ПМ (оценка)</strong>. Режим <strong>Вес + Повторения</strong> показывает оба параметра на одном графике.
                 </div>
                 <div class="chart-container">
-                    <canvas id="exerciseChart" width="400" height="200"></canvas>
+                    <canvas id="exerciseChart"></canvas>
                 </div>
             </div>
 
             <div class="card">
                 <div class="card-header">
-                    <h3 style="margin:0;">Замеры тела</h3>
-                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                        <button class="btn btn-sm" id="addMeasurementBtn">+ Добавить</button>
-                        <button class="btn btn-sm btn-outline" id="manageMetricsBtn">📏 Показатели</button>
-                        <button class="btn btn-sm btn-outline" id="viewAllMeasurementsBtn">📋 Вся история</button>
+                    <h3 style="margin:0;font-size:1.05rem;">Замеры тела</h3>
+                    <div style="display:flex;gap:6px;">
+                        <button class="btn btn-sm" id="addMeasurementBtn">+ Запись</button>
+                        <button class="btn btn-sm btn-outline" id="historyMeasurementBtn" title="История замеров">📜</button>
+                        <button class="btn btn-sm btn-outline" id="manageMetricsBtn" title="Список показателей">📏</button>
                     </div>
                 </div>
 
-                <div class="stats-controls" style="margin-bottom:12px;">
+                <div class="stats-controls" style="margin-bottom:10px;">
                     <div>
-                        <label>Показатель для графика</label>
+                        <label>Показатель</label>
                         <select id="measurementChartMetric"></select>
                     </div>
-                    <button class="btn btn-sm" id="updateMeasurementChartBtn">Обновить</button>
                 </div>
 
-                <div class="chart-container" style="margin-top:14px;">
-                    <canvas id="weightChart" width="400" height="200"></canvas>
+                <div class="chart-container">
+                    <canvas id="weightChart"></canvas>
                 </div>
             </div>
 
             <div class="card">
-                <h3>Калькулятор 1ПМ (максимум)</h3>
+                <h3 style="margin-bottom:12px;font-size:1.05rem;">Калькулятор 1ПМ</h3>
                 <div class="stats-controls">
                     <div>
                         <label>Упражнение</label>
@@ -1141,320 +875,280 @@
                         <label>Повторения</label>
                         <input type="number" id="rmReps" step="1" placeholder="0" />
                     </div>
-                    <button class="btn" id="calcRmBtn">Рассчитать</button>
                 </div>
-                <div id="rmResult" class="rm-result"></div>
-                <div class="rm-tabs">
-                    <button class="active" data-tab="percent">Проценты от 1ПМ</button>
-                    <button data-tab="reps">Повторения → % 1ПМ</button>
+                <button class="btn btn-block" id="calcRmBtn">Рассчитать</button>
+                <div id="rmResult" class="rm-result" style="display:none;"></div>
+                <div class="rm-tabs" id="rmTabsBlock" style="display:none;">
+                    <button class="active" data-tab="percent">% от 1ПМ</button>
+                    <button data-tab="reps">Повторения → %</button>
                 </div>
                 <div id="rmPercentTable" class="rm-table-container"></div>
                 <div id="rmRepsTable" class="rm-table-container" style="display:none;"></div>
             </div>
 
-            <!-- Блок управления данными -->
-            <div class="card data-management">
-                <div class="card-header">
-                    <h3 style="margin:0;">💾 Управление данными</h3>
-                </div>
-                <div style="display:flex; gap:12px; flex-wrap:wrap;">
-                    <button class="btn btn-success" id="exportDataBtn">📤 Экспорт</button>
-                    <button class="btn btn-warning" id="importDataBtn">📥 Импорт</button>
+            <!-- Управление данными -->
+            <div class="card">
+                <h3 style="margin-bottom:10px;font-size:1.05rem;">💾 Управление данными</h3>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <button class="btn btn-success" id="exportDataBtn" style="flex:1;">📤 Экспорт</button>
+                    <button class="btn btn-warning" id="importDataBtn" style="flex:1;">📥 Импорт</button>
                     <input type="file" id="importFileInput" accept=".json" style="display:none;" />
-                </div>
-                <div style="margin-top:10px; font-size:0.85rem; color:var(--text-muted);">
-                    Экспорт сохраняет все ваши программы, тренировки, замеры и настройки в JSON-файл. Импорт загружает данные из такого файла и полностью заменяет текущие.
                 </div>
             </div>
         </div>
 
-        <!-- ===== MODALS ===== -->
+        <!-- REST TIMER WIDGET -->
+        <div class="rest-timer-widget" id="restTimerWidget">
+            <div class="timer-display" id="timerDisplay">00:00</div>
+            <div class="timer-quick-btns">
+                <button class="btn btn-sm btn-outline" onclick="addTimerSeconds(30)">+30s</button>
+                <button class="btn btn-sm btn-outline" onclick="addTimerSeconds(60)">+60s</button>
+                <button class="btn btn-sm btn-outline" onclick="addTimerSeconds(90)">+90s</button>
+            </div>
+            <button class="btn btn-sm btn-danger" id="timerResetBtn" style="display:none;" onclick="resetTimer()">✕</button>
+        </div>
 
-        <!-- Program Modal -->
+        <!-- MODALS -->
         <div class="modal" id="programModal">
             <div class="modal-content">
                 <button class="modal-close-btn" id="closeProgramModalBtn">✕</button>
                 <h3 id="programModalTitle">Создать программу</h3>
                 <label>Название программы</label>
-                <input type="text" id="programNameInput" placeholder="Например: Силовая на массу" />
+                <input type="text" id="programNameInput" placeholder="Например: Силовая 3 дня" />
                 <div id="programDaysContainer"></div>
-                <button class="btn btn-success btn-sm" id="addDayBtn" style="margin-top:14px;">+ Добавить день</button>
-                <div style="margin-top:24px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+                <button class="btn btn-success btn-sm" id="addDayBtn" style="margin-top:12px;">+ Добавить день</button>
+                <div style="margin-top:20px;display:flex;gap:10px;justify-content:flex-end;">
                     <button class="btn btn-outline" id="cancelProgramModal">Отмена</button>
                     <button class="btn" id="saveProgramBtn">Сохранить</button>
                 </div>
             </div>
         </div>
 
-        <!-- Diary Modal -->
         <div class="modal" id="diaryModal">
             <div class="modal-content">
                 <button class="modal-close-btn" id="closeDiaryModalBtn">✕</button>
-                <h3 id="diaryModalTitle">Новая запись</h3>
-                <label>Дата тренировки</label>
-                <input type="date" id="diaryDateInput" />
-                <div id="diaryCycleInfo" style="background:var(--primary-light);color:var(--primary-hover);padding:10px 14px;border-radius:var(--radius-sm);margin:12px 0;font-size:0.85rem;">
-                    <span id="diaryCycleDisplay">Цикл и неделя определяются автоматически</span>
+                <h3 id="diaryModalTitle">Запись тренировки</h3>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                    <label style="margin:0;">Дата</label>
+                    <button class="btn btn-sm btn-outline" id="copyPrevWorkoutBtn">📋 Скопировать прошлую</button>
                 </div>
+                <input type="date" id="diaryDateInput" />
                 <label>Программа</label>
                 <select id="diaryProgramSelect"></select>
                 <label>День</label>
                 <select id="diaryDaySelect"></select>
-                <!-- Для ручного режима -->
-                <div id="manualCycleWeekSelect" style="display:none;">
-                    <label>Цикл</label>
-                    <select id="diaryCycleSelect"></select>
-                    <label>Неделя</label>
-                    <select id="diaryWeekSelect"></select>
+                <div id="diaryExercisesContainer" style="margin-top:12px;"></div>
+                
+                <!-- ЗАМЕТКИ И RPE -->
+                <div style="margin-top:16px; border-top:1px solid var(--border-color); padding-top:10px;">
+                    <label>RPE / Усталость (1-10)</label>
+                    <select id="diaryRpeSelect">
+                        <option value="">Не указано</option>
+                        <option value="1">1 - Очень легко</option>
+                        <option value="2">2 - Легко</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5 - Умеренно</option>
+                        <option value="6">6</option>
+                        <option value="7">7 - Ощутимо</option>
+                        <option value="8">8 - Тяжело (1-2 в запасе)</option>
+                        <option value="9">9 - Очень тяжело (1 в запасе)</option>
+                        <option value="10">10 - Предел / Отказ</option>
+                    </select>
+
+                    <label>Заметка к тренировке</label>
+                    <input type="text" id="diaryNoteInput" placeholder="Например: Болело плечо, отличный памп..." />
                 </div>
-                <div id="diaryExercisesContainer" style="margin-top:16px;"></div>
-                <div style="margin-top:24px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+
+                <div style="margin-top:20px;display:flex;gap:10px;justify-content:flex-end;">
                     <button class="btn btn-outline" id="cancelDiaryModal">Отмена</button>
                     <button class="btn" id="saveDiaryBtn">Сохранить</button>
                 </div>
             </div>
         </div>
 
-        <!-- Config Modal -->
         <div class="modal" id="configModal">
             <div class="modal-content">
                 <button class="modal-close-btn" id="closeConfigModalBtn">✕</button>
                 <h3>Настройки</h3>
-                <label>Избранная программа (автовыбор при добавлении)</label>
+                <label>Избранная программа</label>
                 <select id="favoriteProgramSelect"></select>
-
-                <label style="margin-top:20px;">Режим управления циклами</label>
-                <select id="cycleModeSelect">
-                    <option value="auto">Автоматический (по дате/количеству)</option>
-                    <option value="manual">Ручной (создавайте циклы и недели сами)</option>
-                </select>
-
-                <div id="configAutoGroup">
-                    <label>Способ определения цикла и недели</label>
-                    <select id="configMethod">
-                        <option value="count">По количеству тренировок</option>
-                        <option value="date">По дате</option>
-                    </select>
-                    <div id="configDateGroup">
-                        <label>Дата начала первого цикла (для способа "По дате")</label>
-                        <input type="date" id="configStartDate" />
-                    </div>
-                    <div id="configCountGroup">
-                        <label>Тренировок в неделе (для способа "По количеству")</label>
-                        <input type="number" id="configWorkoutsPerWeek" min="1" value="3" />
-                    </div>
-                    <label>Типы недель (через запятую, в порядке следования в цикле)</label>
-                    <input type="text" id="configWeekTypes" placeholder="объёмная, силовая, разгрузочная..." />
-                </div>
-                <div style="margin-top:24px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+                <label>Типы недель (через запятую)</label>
+                <input type="text" id="configWeekTypes" placeholder="объёмная, силовая, разгрузочная" />
+                <div style="margin-top:20px;display:flex;gap:10px;justify-content:flex-end;">
                     <button class="btn btn-outline" id="cancelConfigModal">Отмена</button>
                     <button class="btn" id="saveConfigBtn">Сохранить</button>
                 </div>
             </div>
         </div>
 
-        <!-- Cycles Management Modal -->
         <div class="modal" id="cyclesModal">
             <div class="modal-content">
-                <button class="modal-close-btn" id="closeCyclesModalBtn">✕</button>
-                <h3>Управление циклами и неделями</h3>
+                <button class="modal-close-btn" id="closeCyclesModalBtn2">✕</button>
+                <h3>Управление циклами</h3>
                 <div id="cyclesListContainer"></div>
-                <button class="btn btn-success btn-sm" id="addCycleBtn" style="margin-top:14px;">+ Добавить цикл</button>
-                <div style="margin-top:24px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
-                    <button class="btn" id="closeCyclesModalBtn2">Закрыть</button>
+                <button class="btn btn-success btn-sm" id="addCycleBtn" style="margin-top:10px;">+ Новый цикл</button>
+                <div style="margin-top:20px;display:flex;justify-content:flex-end;">
+                    <button class="btn" id="closeCyclesModalBtn3">Закрыть</button>
                 </div>
             </div>
         </div>
 
-        <!-- Measurement Add Modal -->
         <div class="modal" id="measurementModal">
             <div class="modal-content">
                 <button class="modal-close-btn" id="closeMeasurementModalBtn">✕</button>
-                <h3>Добавить замер</h3>
+                <h3>Замер тела</h3>
                 <label>Дата</label>
                 <input type="date" id="measurementDateInput" />
                 <label>Показатель</label>
                 <select id="measurementMetricSelect"></select>
                 <label>Значение</label>
-                <input type="number" id="measurementValueInput" step="0.1" placeholder="Введите значение" />
-                <div style="margin-top:24px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+                <input type="number" id="measurementValueInput" step="0.1" placeholder="0.0" />
+                <div style="margin-top:20px;display:flex;gap:10px;justify-content:flex-end;">
                     <button class="btn btn-outline" id="cancelMeasurementModal">Отмена</button>
                     <button class="btn" id="saveMeasurementBtn">Сохранить</button>
                 </div>
             </div>
         </div>
 
-        <!-- Metrics Manage Modal -->
+        <div class="modal" id="measurementHistoryModal">
+            <div class="modal-content">
+                <button class="modal-close-btn" id="closeMeasurementHistoryModalBtn">✕</button>
+                <h3>История замеров</h3>
+                <div class="table-wrap">
+                    <table class="measurement-history-table">
+                        <thead>
+                            <tr>
+                                <th>Дата</th>
+                                <th>Показатель</th>
+                                <th>Значение</th>
+                                <th>Действие</th>
+                            </tr>
+                        </thead>
+                        <tbody id="measurementHistoryTableBody"></tbody>
+                    </table>
+                </div>
+                <div style="margin-top:20px;display:flex;justify-content:flex-end;">
+                    <button class="btn" id="closeMeasurementHistoryBtn2">Закрыть</button>
+                </div>
+            </div>
+        </div>
+
         <div class="modal" id="metricsModal">
             <div class="modal-content">
                 <button class="modal-close-btn" id="closeMetricsModalBtn">✕</button>
-                <h3>Управление показателями замеров</h3>
-                <div id="metricsList" style="margin:16px 0;background:var(--bg-color);padding:14px;border-radius:var(--radius-md);"></div>
-                <label>Добавить новый</label>
-                <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                    <input type="text" id="newMetricInput" placeholder="Название показателя" style="flex:1;min-width:140px;" />
-                    <button class="btn btn-success" id="addMetricBtn">+ Добавить</button>
+                <h3>Список показателей</h3>
+                <div id="metricsList" style="margin:12px 0;"></div>
+                <label>Новый показатель</label>
+                <div style="display:flex;gap:8px;">
+                    <input type="text" id="newMetricInput" placeholder="Например: Талия" />
+                    <button class="btn btn-success" id="addMetricBtn">+</button>
                 </div>
                 <div style="margin-top:20px;display:flex;justify-content:flex-end;">
                     <button class="btn" id="closeMetricsModal2">Закрыть</button>
                 </div>
             </div>
         </div>
-
-        <!-- Measurement History Modal (Full list with filter) -->
-        <div class="modal" id="measurementHistoryModal">
-            <div class="modal-content history-modal-content">
-                <button class="modal-close-btn" id="closeHistoryModalBtn">✕</button>
-                <h3>📋 Вся история замеров</h3>
-                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; align-items:center;">
-                    <label style="margin:0; font-weight:600; font-size:0.9rem;">Фильтр по показателю:</label>
-                    <select id="historyFilterSelect" style="flex:1; min-width:140px;">
-                        <option value="all">Все</option>
-                    </select>
-                    <button class="btn btn-sm" id="applyHistoryFilterBtn">Применить</button>
-                </div>
-                <div class="table-wrap">
-                    <table class="measurement-history-table" id="historyTable">
-                        <thead>
-                            <tr>
-                                <th>Дата</th>
-                                <th>Показатель</th>
-                                <th>Значение</th>
-                                <th style="width:40px;"></th>
-                            </tr>
-                        </thead>
-                        <tbody id="historyTableBody"></tbody>
-                    </table>
-                </div>
-                <div style="margin-top:16px;display:flex;justify-content:flex-end;">
-                    <button class="btn" id="closeHistoryModalBtn2">Закрыть</button>
-                </div>
-            </div>
-        </div>
-
     </div>
 
     <script>
         // ============================================================
-        //  DATA
+        //  HELPERS & TOASTS
+        // ============================================================
+        function genId() {
+            return Math.floor(Date.now() + Math.random() * 100000);
+        }
+
+        function formatDateSafe(dateStr) {
+            if (!dateStr) return '';
+            const parts = dateStr.split('-');
+            if (parts.length === 3) return `${parts[2]}.${parts[1]}.${parts[0]}`;
+            return dateStr;
+        }
+
+        function showToast(msg) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = msg;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 2500);
+        }
+
+        // ============================================================
+        //  THEME TOGGLE
+        // ============================================================
+        const themeBtn = document.getElementById('themeToggleBtn');
+        if (localStorage.getItem('workoutTheme') === 'dark') {
+            document.body.classList.add('dark-theme');
+            themeBtn.textContent = '☀️';
+        }
+
+        themeBtn.onclick = () => {
+            document.body.classList.toggle('dark-theme');
+            const isDark = document.body.classList.contains('dark-theme');
+            localStorage.setItem('workoutTheme', isDark ? 'dark' : 'light');
+            themeBtn.textContent = isDark ? '☀️' : '🌙';
+        };
+
+        // ============================================================
+        //  DATA STATE
         // ============================================================
         let data = {
             programs: [],
             diary: [],
             measurements: [],
             config: {
-                method: 'count',
-                startDate: '2026-01-01',
-                weekTypes: ['объёмная', 'силовая', 'объёмная', 'силовая', 'разгрузочная'],
-                workoutsPerWeek: 3,
-                metrics: [
-                    'вес тела', 'бицепс правый', 'бицепс левый',
-                    'предплечье правое', 'предплечье левое',
-                    'плечи', 'грудь', 'талия', 'живот',
-                    'бедро правое', 'бедро левое',
-                    'голень правая', 'голень левая',
-                    'запястье правое', 'запястье левое'
-                ],
+                weekTypes: ['объёмная', 'силовая', 'разгрузочная'],
+                metrics: ['вес тела', 'бицепс', 'талия', 'грудь'],
                 favoriteProgramId: null,
-                cycleMode: 'auto', // 'auto' | 'manual'
-                cycles: [] // [{ id, name, weeks: [{ id, name, type }] }]
+                cycles: []
             }
         };
+
         let editingDiaryId = null;
-        let currentHistoryFilter = 'all';
-        let currentCycleTab = null; // id цикла, который отображается
+        let currentCycleTab = null;
 
         function loadData() {
             const stored = localStorage.getItem('workoutData');
             if (stored) {
                 try {
                     const parsed = JSON.parse(stored);
-                    data = parsed;
-                    if (!data.config) {
-                        data.config = { method: 'count', startDate: '2026-01-01', weekTypes: ['объёмная', 'силовая',
-                                'объёмная', 'силовая', 'разгрузочная'
-                            ], workoutsPerWeek: 3, metrics: [], favoriteProgramId: null, cycleMode: 'auto',
-                            cycles: [] };
-                    }
-                    if (!data.config.weekTypes || data.config.weekTypes.length === 0) {
-                        data.config.weekTypes = ['объёмная', 'силовая', 'объёмная', 'силовая', 'разгрузочная'];
-                    }
-                    if (!data.config.workoutsPerWeek || data.config.workoutsPerWeek < 1) {
-                        data.config.workoutsPerWeek = 3;
-                    }
-                    if (!data.config.metrics || data.config.metrics.length === 0) {
-                        data.config.metrics = [
-                            'вес тела', 'бицепс правый', 'бицепс левый',
-                            'предплечье правое', 'предплечье левое',
-                            'плечи', 'грудь', 'талия', 'живот',
-                            'бедро правое', 'бедро левое',
-                            'голень правая', 'голень левая',
-                            'запястье правое', 'запястье левое'
-                        ];
-                    }
-                    if (data.config.favoriteProgramId === undefined) data.config.favoriteProgramId = null;
-                    if (data.config.cycleMode === undefined) data.config.cycleMode = 'auto';
+                    data = Object.assign({}, data, parsed);
+                    if (!data.config) data.config = {};
+                    if (!data.config.weekTypes || !data.config.weekTypes.length) data.config.weekTypes = ['объёмная', 'силовая', 'разгрузочная'];
+                    if (!data.config.metrics) data.config.metrics = ['вес тела', 'бицепс', 'талия', 'грудь'];
                     if (!data.config.cycles) data.config.cycles = [];
-                    // Если ручной режим и нет циклов, создаём дефолтный
-                    if (data.config.cycleMode === 'manual' && data.config.cycles.length === 0) {
-                        data.config.cycles.push({
-                            id: genId(),
-                            name: 'Цикл 1',
-                            weeks: [{ id: genId(), name: 'Неделя 1', type: 'силовая' }]
-                        });
-                    }
+                    if (!data.measurements) data.measurements = [];
+
+                    data.measurements.forEach(m => { if (!m.id) m.id = genId(); });
                 } catch (e) { console.warn('Ошибка загрузки данных'); }
             }
-            if (!data.programs || data.programs.length === 0) {
+
+            if (!data.programs.length) {
                 data.programs = [{
                     id: 1,
-                    name: 'Силовая тренировка',
+                    name: 'Базовая программа',
                     days: [
-                        { dayName: 'День 1 (Грудь/Спина)', exercises: ['Жим лёжа', 'Тяга штанги'] },
-                        { dayName: 'День 2 (Ноги)', exercises: ['Приседания', 'Выпады'] },
-                        { dayName: 'День 3 (Плечи/Руки)', exercises: ['Жим стоя', 'Бицепс'] }
+                        { dayName: 'День A (Низ)', exercises: ['Приседания', 'Выпады'] },
+                        { dayName: 'День B (Верх)', exercises: ['Жим лёжа', 'Тяга блока'] }
                     ]
                 }];
             }
-            if (!data.diary) data.diary = [];
-            if (!data.measurements) data.measurements = [];
 
-            if (data.diary.length === 0) {
-                const now = new Date();
-                const today = now.toISOString().slice(0, 10);
-                const tomorrow = new Date(now);
-                tomorrow.setDate(tomorrow.getDate() + 1);
-                const tmrStr = tomorrow.toISOString().slice(0, 10);
-                data.diary.push({
+            if (!data.config.cycles.length) {
+                data.config.cycles.push({
                     id: 1,
-                    date: today,
-                    programId: 1,
-                    dayIndex: 0,
-                    exercises: [
-                        { exerciseName: 'Жим лёжа', sets: [{ weight: 80, reps: 8 }, { weight: 85, reps: 6 }] },
-                        { exerciseName: 'Тяга штанги', sets: [{ weight: 70, reps: 10 }, { weight: 75, reps: 8 }] }
-                    ],
-                    cycleId: null,
-                    weekId: null
-                });
-                data.diary.push({
-                    id: 2,
-                    date: tmrStr,
-                    programId: 1,
-                    dayIndex: 1,
-                    exercises: [
-                        { exerciseName: 'Приседания', sets: [{ weight: 100, reps: 5 }, { weight: 110, reps: 5 }] }
-                    ],
-                    cycleId: null,
-                    weekId: null
+                    name: 'Цикл 1',
+                    weeks: [{ id: 1, name: 'Неделя 1', type: data.config.weekTypes[0] }]
                 });
             }
-            if (data.measurements.length === 0) {
-                const now = new Date();
-                const today = now.toISOString().slice(0, 10);
-                data.measurements.push({ date: today, metric: 'вес тела', value: 78.5 });
-                data.measurements.push({ date: today, metric: 'бицепс правый', value: 36.5 });
+
+            if (data.config.cycles.length > 0) {
+                currentCycleTab = data.config.cycles[data.config.cycles.length - 1].id;
             }
+
+            autoDistributeWorkouts();
             saveData();
         }
 
@@ -1462,92 +1156,178 @@
             localStorage.setItem('workoutData', JSON.stringify(data));
         }
 
-        function genId() {
-            return Math.floor(Date.now() + Math.random() * 1000);
-        }
+        // ============================================================
+        //  AUTOMATIC DISTRIBUTION
+        // ============================================================
+        function autoDistributeWorkouts() {
+            if (!data.diary.length) return;
 
-        // ============================================================
-        //  PERIODIZATION (автоматическая)
-        // ============================================================
-        function getCycleInfoByDate(dateStr) {
-            const start = new Date(data.config.startDate);
-            const d = new Date(dateStr);
-            const diffDays = Math.floor((d - start) / (1000 * 60 * 60 * 24));
-            if (diffDays < 0) {
-                return { cycle: 1, weekNumber: 1, weekType: data.config.weekTypes[0] };
+            data.diary.sort((a, b) => a.date.localeCompare(b.date));
+
+            if (!data.config.cycles || !data.config.cycles.length) {
+                data.config.cycles = [{
+                    id: 1,
+                    name: 'Цикл 1',
+                    weeks: [{ id: 1, name: 'Неделя 1', type: data.config.weekTypes[0] }]
+                }];
             }
-            const weekNumber = Math.floor(diffDays / 7) + 1;
-            const types = data.config.weekTypes;
-            const cycleLength = types.length;
-            const weekType = types[(weekNumber - 1) % cycleLength];
-            const cycle = Math.floor((weekNumber - 1) / cycleLength) + 1;
-            const weekInCycle = ((weekNumber - 1) % cycleLength) + 1;
-            return { cycle, weekNumber: weekInCycle, weekType };
-        }
 
-        function getWorkoutOrder(entryId) {
-            const sorted = [...data.diary].sort((a, b) => a.date.localeCompare(b.date));
-            const idx = sorted.findIndex(e => e.id === entryId);
-            return idx + 1;
-        }
+            let currentCycleIndex = 0;
+            let currentWeekIndex = 0;
+            let countInWeek = 0;
 
-        function getCycleInfoByCount(entryId) {
-            const order = getWorkoutOrder(entryId);
-            const workoutsPerWeek = data.config.workoutsPerWeek;
-            const weekNumber = Math.ceil(order / workoutsPerWeek);
-            const types = data.config.weekTypes;
-            const cycleLength = types.length;
-            const weekType = types[(weekNumber - 1) % cycleLength];
-            const cycle = Math.floor((weekNumber - 1) / cycleLength) + 1;
-            const weekInCycle = ((weekNumber - 1) % cycleLength) + 1;
-            return { cycle, weekNumber: weekInCycle, weekType };
+            data.diary.forEach((entry) => {
+                let activeCycle = data.config.cycles[currentCycleIndex];
+
+                if (countInWeek >= 3) {
+                    countInWeek = 0;
+                    currentWeekIndex++;
+
+                    if (activeCycle && currentWeekIndex >= activeCycle.weeks.length) {
+                        if (currentCycleIndex + 1 < data.config.cycles.length) {
+                            currentCycleIndex++;
+                            currentWeekIndex = 0;
+                            activeCycle = data.config.cycles[currentCycleIndex];
+                        } else {
+                            const weekNumber = activeCycle.weeks.length + 1;
+                            const typeIndex = (weekNumber - 1) % data.config.weekTypes.length;
+                            activeCycle.weeks.push({
+                                id: genId(),
+                                name: `Неделя ${weekNumber}`,
+                                type: data.config.weekTypes[typeIndex]
+                            });
+                        }
+                    }
+                }
+
+                if (!activeCycle) {
+                    currentCycleIndex = data.config.cycles.length - 1;
+                    activeCycle = data.config.cycles[currentCycleIndex];
+                }
+
+                if (!activeCycle.weeks[currentWeekIndex]) {
+                    const weekNumber = activeCycle.weeks.length + 1;
+                    const typeIndex = (weekNumber - 1) % data.config.weekTypes.length;
+                    activeCycle.weeks.push({
+                        id: genId(),
+                        name: `Неделя ${weekNumber}`,
+                        type: data.config.weekTypes[typeIndex]
+                    });
+                }
+
+                entry.cycleId = activeCycle.id;
+                entry.weekId = activeCycle.weeks[currentWeekIndex].id;
+                countInWeek++;
+            });
         }
 
         function getCycleInfo(entry) {
-            if (data.config.cycleMode === 'manual') {
-                // Если ручной режим, ищем цикл и неделю по id
-                const cycle = data.config.cycles.find(c => c.id === entry.cycleId);
-                if (cycle) {
-                    const weekIndex = cycle.weeks.findIndex(w => w.id === entry.weekId);
-                    if (weekIndex !== -1) {
-                        return { cycle: cycle.id, cycleName: cycle.name, weekNumber: weekIndex + 1, weekType: cycle
-                                .weeks[weekIndex].type, weekName: cycle.weeks[weekIndex].name };
-                    }
-                }
-                // fallback
-                return { cycle: 0, weekNumber: 0, weekType: 'неизвестно' };
-            } else {
-                if (data.config.method === 'date') {
-                    return getCycleInfoByDate(entry.date);
-                } else {
-                    return getCycleInfoByCount(entry.id);
+            let cycle = data.config.cycles.find(c => c.id === entry.cycleId);
+            if (!cycle && data.config.cycles.length) cycle = data.config.cycles[0];
+
+            if (cycle) {
+                let weekIndex = cycle.weeks.findIndex(w => w.id === entry.weekId);
+                if (weekIndex === -1 && cycle.weeks.length) weekIndex = 0;
+
+                if (weekIndex !== -1) {
+                    const week = cycle.weeks[weekIndex];
+                    return { 
+                        cycle: cycle.id, 
+                        cycleName: cycle.name, 
+                        weekNumber: weekIndex + 1, 
+                        weekId: week.id,
+                        weekType: week.type, 
+                        weekName: week.name 
+                    };
                 }
             }
+            return { cycle: 1, cycleName: 'Цикл 1', weekNumber: 1, weekId: 1, weekType: data.config.weekTypes[0], weekName: 'Неделя 1' };
         }
 
         // ============================================================
-        //  RENDER
+        //  PR (PERSONAL RECORD) CALCULATOR
+        // ============================================================
+        function calculatePRs() {
+            const prMap = new Set();
+            const exerciseRecords = {};
+
+            const sortedEntries = [...data.diary].sort((a, b) => a.date.localeCompare(b.date));
+
+            sortedEntries.forEach(entry => {
+                entry.exercises.forEach(ex => {
+                    if (!ex.sets || !ex.sets.length) return;
+
+                    const exName = ex.exerciseName;
+                    if (!exerciseRecords[exName]) {
+                        exerciseRecords[exName] = { maxWeight: 0, max1RM: 0, count: 0 };
+                    }
+
+                    let dayMaxWeight = 0;
+                    let dayMax1RM = 0;
+
+                    ex.sets.forEach(s => {
+                        const w = Number(s.weight) || 0;
+                        const r = Number(s.reps) || 0;
+                        if (w > dayMaxWeight) dayMaxWeight = w;
+                        const est1RM = w * (1 + 0.0333 * r);
+                        if (est1RM > dayMax1RM) dayMax1RM = est1RM;
+                    });
+
+                    const rec = exerciseRecords[exName];
+                    let isPR = false;
+
+                    if (rec.count > 0) {
+                        if (dayMaxWeight > rec.maxWeight || dayMax1RM > rec.max1RM + 0.05) {
+                            isPR = true;
+                        }
+                    }
+
+                    if (dayMaxWeight > rec.maxWeight) rec.maxWeight = dayMaxWeight;
+                    if (dayMax1RM > rec.max1RM) rec.max1RM = dayMax1RM;
+                    rec.count++;
+
+                    if (isPR) {
+                        prMap.add(`${entry.id}_${exName}`);
+                    }
+                });
+            });
+
+            return prMap;
+        }
+
+        // ============================================================
+        //  PREVIOUS WORKOUT SETS FETCH
+        // ============================================================
+        function getPreviousExerciseSets(exName) {
+            const pastEntries = data.diary
+                .filter(d => d.exercises && d.exercises.some(e => e.exerciseName === exName))
+                .sort((a, b) => b.date.localeCompare(a.date));
+
+            if (!pastEntries.length) return [];
+            const ex = pastEntries[0].exercises.find(e => e.exerciseName === exName);
+            return ex ? ex.sets : [];
+        }
+
+        // ============================================================
+        //  RENDER FUNCTIONS
         // ============================================================
         function renderPrograms() {
             const container = document.getElementById('programsContainer');
-            if (data.programs.length === 0) {
-                container.innerHTML =
-                    '<p style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:32px;background:var(--surface);border-radius:var(--radius-md);">Нет программ. Создайте первую!</p>';
+            if (!data.programs.length) {
+                container.innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:20px;">Программ нет</p>';
                 return;
             }
             container.innerHTML = data.programs.map(p => {
-                const daysHtml = p.days.map(d =>
-                    `<li style="margin-bottom:4px;"><strong>${d.dayName}</strong> <br><span style="font-size:0.85rem;">${d.exercises.join(', ')}</span></li>`
-                    ).join('');
                 const isFavorite = (data.config.favoriteProgramId === p.id);
+                const daysHtml = p.days.map(d => `<li><strong>${d.dayName}:</strong> ${d.exercises.join(', ')}</li>`).join('');
                 return `
                     <div class="program-item">
                         <h3>${p.name} ${isFavorite ? '⭐' : ''}</h3>
                         <ul class="days-list">${daysHtml}</ul>
                         <div class="actions">
-                            <button class="btn btn-sm ${isFavorite ? 'btn-success' : 'btn-outline'}" onclick="toggleFavorite(${p.id})">${isFavorite ? '⭐ Избранная' : '⭐ Сделать избранной'}</button>
-                            <button class="btn btn-sm btn-warning" onclick="editProgram(${p.id})">✏️ Изменить</button>
-                            <button class="btn btn-sm btn-danger" onclick="deleteProgram(${p.id})">🗑️ Удалить</button>
+                            <button class="btn btn-sm ${isFavorite ? 'btn-success' : 'btn-outline'}" onclick="toggleFavorite(${p.id})">${isFavorite ? '⭐ В избранном' : 'Сделать избранной'}</button>
+                            <button class="btn btn-sm btn-warning" onclick="editProgram(${p.id})">✏️</button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteProgram(${p.id})">🗑️</button>
                         </div>
                     </div>
                 `;
@@ -1555,183 +1335,115 @@
         }
 
         window.toggleFavorite = function(id) {
-            if (data.config.favoriteProgramId === id) {
-                data.config.favoriteProgramId = null;
-            } else {
-                data.config.favoriteProgramId = id;
-            }
+            data.config.favoriteProgramId = (data.config.favoriteProgramId === id) ? null : id;
             saveData();
             renderPrograms();
             populateFavoriteSelect();
         };
 
         function renderDiary() {
-            const container = document.getElementById('diaryContainer');
-            const filter = document.getElementById('cycleFilter').value;
-            populateFilterOptions();
+            autoDistributeWorkouts();
+            saveData();
 
-            let filtered = data.diary;
+            const container = document.getElementById('diaryContainer');
+            populateFilterOptions();
+            const filter = document.getElementById('cycleFilter').value;
+
+            let filtered = [...data.diary];
             if (filter !== 'all') {
-                filtered = filtered.filter(entry => {
-                    const info = getCycleInfo(entry);
-                    return info.weekType === filter;
-                });
+                filtered = filtered.filter(entry => getCycleInfo(entry).weekType === filter);
             }
-            if (filtered.length === 0) {
-                container.innerHTML =
-                    '<p style="color:var(--text-muted);text-align:center;padding:32px;background:var(--surface);border-radius:var(--radius-md);">Записей нет или нет совпадений по фильтру.</p>';
+
+            if (!currentCycleTab || !data.config.cycles.some(c => c.id === currentCycleTab)) {
+                if (data.config.cycles.length > 0) {
+                    currentCycleTab = data.config.cycles[data.config.cycles.length - 1].id;
+                }
+            }
+
+            if (!filtered.length) {
+                container.innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:32px;">Записей не найдено.</p>';
                 renderCycleTabs();
                 return;
             }
 
-            // Группировка по циклам и неделям
+            const prSet = calculatePRs();
+
             let cyclesMap = {};
-            if (data.config.cycleMode === 'manual') {
-                // Ручной режим: используем данные из config.cycles
-                data.config.cycles.forEach(c => {
-                    cyclesMap[c.id] = { cycle: c, weeks: {} };
-                    c.weeks.forEach(w => {
-                        cyclesMap[c.id].weeks[w.id] = { week: w, entries: [] };
-                    });
-                });
-                // Распределяем записи по циклам и неделям
-                filtered.forEach(entry => {
-                    if (entry.cycleId && cyclesMap[entry.cycleId]) {
-                        if (entry.weekId && cyclesMap[entry.cycleId].weeks[entry.weekId]) {
-                            cyclesMap[entry.cycleId].weeks[entry.weekId].entries.push(entry);
-                        } else {
-                            // Если неделя не найдена, создаём "Неделя X"
-                            // пропускаем
-                        }
-                    }
-                });
-                // Удаляем пустые недели
-                for (let cid in cyclesMap) {
-                    for (let wid in cyclesMap[cid].weeks) {
-                        if (cyclesMap[cid].weeks[wid].entries.length === 0) {
-                            delete cyclesMap[cid].weeks[wid];
-                        }
-                    }
-                }
-                // Удаляем пустые циклы
-                for (let cid in cyclesMap) {
-                    if (Object.keys(cyclesMap[cid].weeks).length === 0) {
-                        delete cyclesMap[cid];
-                    }
-                }
-            } else {
-                // Автоматический режим: группируем по вычисленным циклам и неделям
-                filtered.forEach(entry => {
-                    const info = getCycleInfo(entry);
-                    const cycleKey = info.cycle;
-                    const weekKey = `${info.cycle}-${info.weekNumber}`;
-                    if (!cyclesMap[cycleKey]) {
-                        cyclesMap[cycleKey] = { cycle: { id: cycleKey, name: `Цикл ${cycleKey}` }, weeks: {} };
-                    }
-                    if (!cyclesMap[cycleKey].weeks[weekKey]) {
-                        cyclesMap[cycleKey].weeks[weekKey] = { week: { id: weekKey, name: `Неделя ${info.weekNumber}`,
-                                type: info.weekType }, entries: [] };
-                    }
-                    cyclesMap[cycleKey].weeks[weekKey].entries.push(entry);
-                });
-            }
+            filtered.forEach(entry => {
+                const info = getCycleInfo(entry);
+                const cKey = info.cycle;
+                const cName = info.cycleName;
+                const wKey = info.weekId;
+                const wName = info.weekName;
+                const wNum = info.weekNumber;
 
-            // Сортируем циклы по убыванию id (для ручного) или по номеру
-            let sortedCycleIds = Object.keys(cyclesMap);
-            if (data.config.cycleMode === 'manual') {
-                sortedCycleIds.sort((a, b) => {
-                    const idxA = data.config.cycles.findIndex(c => c.id == a);
-                    const idxB = data.config.cycles.findIndex(c => c.id == b);
-                    return idxB - idxA;
-                });
-            } else {
-                sortedCycleIds.sort((a, b) => Number(b) - Number(a));
-            }
+                if (!cyclesMap[cKey]) cyclesMap[cKey] = { id: cKey, name: cName, weeks: {} };
+                if (!cyclesMap[cKey].weeks[wKey]) cyclesMap[cKey].weeks[wKey] = { id: wKey, name: wName, num: wNum, type: info.weekType, entries: [] };
+                cyclesMap[cKey].weeks[wKey].entries.push(entry);
+            });
 
-            // Определяем активный цикл (последний)
-            if (currentCycleTab === null && sortedCycleIds.length > 0) {
-                currentCycleTab = sortedCycleIds[0];
-            }
-            if (currentCycleTab && !cyclesMap[currentCycleTab]) {
-                currentCycleTab = sortedCycleIds.length > 0 ? sortedCycleIds[0] : null;
-            }
-
-            // Рендерим только активный цикл
             let html = '';
             if (currentCycleTab && cyclesMap[currentCycleTab]) {
                 const cycleGroup = cyclesMap[currentCycleTab];
-                const cycle = cycleGroup.cycle;
-                const weekKeys = Object.keys(cycleGroup.weeks);
-                // Сортируем недели по номеру
-                weekKeys.sort((a, b) => {
-                    const wA = cycleGroup.weeks[a].week;
-                    const wB = cycleGroup.weeks[b].week;
-                    if (wA.id && wB.id) {
-                        // для ручного режима сортируем по порядку в массиве weeks
-                        if (data.config.cycleMode === 'manual') {
-                            const idxA = data.config.cycles.find(c => c.id == cycle.id).weeks.findIndex(w => w.id == wA
-                                .id);
-                            const idxB = data.config.cycles.find(c => c.id == cycle.id).weeks.findIndex(w => w.id == wB
-                                .id);
-                            return idxA - idxB;
-                        }
-                        return Number(wA.id) - Number(wB.id);
-                    }
-                    return 0;
-                });
+                const sortedWeeks = Object.values(cycleGroup.weeks).sort((a, b) => b.num - a.num);
 
                 html += `<div class="diary-cycle-container">
-                    <div class="diary-cycle-header">
-                        🔄 ${cycle.name || 'Цикл'} 
-                    </div>`;
+                    <div class="diary-cycle-header">🔄 ${cycleGroup.name}</div>`;
 
-                weekKeys.forEach(wKey => {
-                    const weekGroup = cycleGroup.weeks[wKey];
-                    const week = weekGroup.week;
+                sortedWeeks.forEach(weekGroup => {
                     const sortedEntries = [...weekGroup.entries].sort((a, b) => b.date.localeCompare(a.date));
 
                     html += `<div class="diary-week-container">
                         <div class="diary-week-header">
-                            <span>📅 ${week.name || 'Неделя'} <span class="cycle-badge">${week.type || ''}</span></span>
-                            <span style="color:var(--text-muted);font-size:0.8rem;font-weight:500;">${sortedEntries.length} трен.</span>
+                            <span>📅 ${weekGroup.name} <span class="cycle-badge">${weekGroup.type || ''}</span></span>
+                            <span style="color:var(--text-muted);font-size:0.8rem;">${sortedEntries.length} / 3 трен.</span>
                         </div>`;
 
                     sortedEntries.forEach(entry => {
                         const program = data.programs.find(p => p.id === entry.programId);
-                        const programName = program ? program.name : 'Программа удалена';
-                        const dayName = program && program.days[entry.dayIndex] ? program.days[entry.dayIndex]
-                            .dayName : 'День удалён';
+                        const dayName = (program && program.days[entry.dayIndex]) ? program.days[entry.dayIndex].dayName : 'День';
+
+                        let dayTotalVolume = 0;
 
                         const exercisesHtml = entry.exercises.map(ex => {
-                            const setsHtml = ex.sets.map((s, i) =>
-                                `<span class="set-badge">
+                            const isPR = prSet.has(`${entry.id}_${ex.exerciseName}`);
+                            const prBadgeHtml = isPR ? `<span class="pr-badge">🏆 Рекорд</span>` : '';
+
+                            const setsHtml = ex.sets.map((s, i) => {
+                                dayTotalVolume += (s.weight * s.reps);
+                                return `<span class="set-badge">
                                     <span class="set-index">${i+1}</span>
-                                    <strong>${s.weight}</strong><span style="font-size:0.75rem;color:var(--text-muted);margin-left:2px;font-weight:normal;">кг</span>
+                                    <strong>${s.weight}</strong><span style="font-size:0.7rem;color:var(--text-muted);">кг</span>
                                     <span class="set-x">×</span>
                                     <strong>${s.reps}</strong>
-                                 </span>`
-                            ).join(' ');
+                                 </span>`;
+                            }).join('');
+
                             return `<div class="exercise-item">
-                                <strong class="ex-title">${ex.exerciseName}</strong> 
-                                <div style="display:flex;flex-wrap:wrap;gap:2px;margin-top:4px;">${setsHtml}</div>
+                                <strong class="ex-title">${ex.exerciseName} ${prBadgeHtml}</strong> 
+                                <div>${setsHtml}</div>
                             </div>`;
                         }).join('');
 
-                        const dateObj = new Date(entry.date);
-                        const formattedDate = dateObj.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit',
-                            year: 'numeric' });
+                        const formattedDate = formatDateSafe(entry.date);
 
                         html += `
                             <div class="diary-entry">
-                                <div style="margin-bottom:12px;display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
-                                    <span class="date">${formattedDate}</span> 
-                                    <span class="day-name">${dayName}</span>
-                                    <span class="program-subname">(${programName})</span>
+                                <div style="margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+                                    <div>
+                                        <span class="date">${formattedDate}</span> 
+                                        <span class="day-name" style="margin-left:6px;">${dayName}</span>
+                                    </div>
+                                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                                        ${entry.rpe ? `<span class="volume-tag" style="background:#fef3c7;color:#d97706;">⚡ RPE ${entry.rpe}/10</span>` : ''}
+                                        <span class="volume-tag">🏋️ ${dayTotalVolume} кг</span>
+                                    </div>
                                 </div>
                                 <div class="exercises">${exercisesHtml}</div>
-                                <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--border-color);padding-top:12px;flex-wrap:wrap;">
-                                    <button class="btn btn-sm btn-outline" onclick="editDiaryEntry(${entry.id})">✏️ Изменить</button>
-                                    <button class="btn btn-sm btn-danger" onclick="deleteDiaryEntry(${entry.id})">🗑️ Удалить</button>
+                                ${entry.note ? `<div class="diary-note">💬 ${entry.note}</div>` : ''}
+                                <div style="margin-top:10px;display:flex;gap:6px;justify-content:flex-end;">
+                                    <button class="btn btn-sm btn-outline" onclick="editDiaryEntry(${entry.id})">✏️ Ред.</button>
+                                    <button class="btn btn-sm btn-danger" onclick="deleteDiaryEntry(${entry.id})">🗑️</button>
                                 </div>
                             </div>
                         `;
@@ -1742,50 +1454,32 @@
 
                 html += `</div>`;
             } else {
-                html = '<p style="color:var(--text-muted);text-align:center;padding:32px;">Нет активного цикла</p>';
+                html = '<p style="text-align:center;color:var(--text-muted);padding:32px;">В этом цикле пока нет тренировок.</p>';
             }
 
             container.innerHTML = html;
             renderCycleTabs();
-            const methodText = data.config.cycleMode === 'manual' ? 'ручной' : (data.config.method === 'count' ?
-                'по количеству тренировок' : 'по дате');
-            document.getElementById('configInfo').innerHTML =
-                `🧾 <strong>Режим циклов:</strong> ${methodText} &nbsp;|&nbsp; <strong>Тренировок/нед:</strong> ${data.config.workoutsPerWeek} &nbsp;|&nbsp; <strong>Типы:</strong> ${data.config.weekTypes.join(' → ')}`;
+
+            document.getElementById('configInfo').innerHTML = `Автораспределение: <strong>по 3 тренировки в неделю</strong> | Порядок: ${data.config.weekTypes.join(' → ')}`;
         }
 
         function renderCycleTabs() {
             const container = document.getElementById('cycleTabsContainer');
-            let cycleIds = [];
-            if (data.config.cycleMode === 'manual') {
-                cycleIds = data.config.cycles.map(c => c.id);
-            } else {
-                // Автоматический: собираем уникальные циклы из дневника
-                const set = new Set();
-                data.diary.forEach(entry => {
-                    const info = getCycleInfo(entry);
-                    set.add(info.cycle);
-                });
-                cycleIds = Array.from(set).sort((a, b) => b - a);
-            }
-            if (cycleIds.length === 0) {
+            const cycleIds = data.config.cycles.map(c => c.id);
+
+            if (!cycleIds.length) {
                 container.innerHTML = '';
                 return;
             }
+
             if (!currentCycleTab || !cycleIds.includes(currentCycleTab)) {
-                currentCycleTab = cycleIds[0];
+                currentCycleTab = cycleIds[cycleIds.length - 1];
             }
-            let html = '';
-            cycleIds.forEach(id => {
-                let label = id;
-                if (data.config.cycleMode === 'manual') {
-                    const cycle = data.config.cycles.find(c => c.id === id);
-                    if (cycle) label = cycle.name;
-                } else {
-                    label = `Цикл ${id}`;
-                }
-                html += `<button class="${id === currentCycleTab ? 'active' : ''}" data-cycle="${id}">${label}</button>`;
-            });
-            container.innerHTML = html;
+
+            container.innerHTML = data.config.cycles.map(c => `
+                <button class="${c.id === currentCycleTab ? 'active' : ''}" data-cycle="${c.id}">${c.name}</button>
+            `).join('');
+
             container.querySelectorAll('button').forEach(btn => {
                 btn.addEventListener('click', function() {
                     currentCycleTab = Number(this.dataset.cycle);
@@ -1795,417 +1489,125 @@
         }
 
         // ============================================================
-        //  MEASUREMENTS — HISTORY MODAL WITH FILTER
+        //  MODAL SYSTEM
         // ============================================================
-        function populateHistoryFilter() {
-            const select = document.getElementById('historyFilterSelect');
-            const metrics = new Set();
-            data.measurements.forEach(m => metrics.add(m.metric));
-            const currentVal = select.value;
-            select.innerHTML = '<option value="all">Все</option>';
-            metrics.forEach(m => {
-                const opt = document.createElement('option');
-                opt.value = m;
-                opt.textContent = m;
-                select.appendChild(opt);
+        function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+        function openModal(id) { document.getElementById(id).classList.add('show'); }
+
+        document.querySelectorAll('.modal-close-btn, .modal .btn-outline').forEach(b => {
+            b.addEventListener('click', (e) => {
+                const modal = e.target.closest('.modal');
+                if (modal) closeModal(modal.id);
             });
-            if (currentVal && metrics.has(currentVal)) select.value = currentVal;
-            else select.value = 'all';
-            currentHistoryFilter = select.value;
-        }
-
-        function renderHistoryTable(filterMetric) {
-            const tbody = document.getElementById('historyTableBody');
-            let filtered = data.measurements;
-            if (filterMetric && filterMetric !== 'all') {
-                filtered = filtered.filter(m => m.metric === filterMetric);
-            }
-            if (filtered.length === 0) {
-                tbody.innerHTML =
-                    '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:20px;">Нет замеров</td></tr>';
-                return;
-            }
-            const sorted = [...filtered].sort((a, b) => b.date.localeCompare(a.date));
-            tbody.innerHTML = sorted.map((m, idx) => {
-                const dateObj = new Date(m.date);
-                const dateStr = dateObj.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit',
-                    year: 'numeric' });
-                return `
-                    <tr>
-                        <td>${dateStr}</td>
-                        <td><strong>${m.metric}</strong></td>
-                        <td>${m.value}</td>
-                        <td><button class="del-row-btn" data-idx="${idx}" title="Удалить">✕</button></td>
-                    </tr>
-                `;
-            }).join('');
-
-            tbody.querySelectorAll('.del-row-btn').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    const idx = parseInt(this.dataset.idx);
-                    const sortedAll = [...filtered].sort((a, b) => b.date.localeCompare(a.date));
-                    const realIdx = data.measurements.findIndex(m => m.date === sortedAll[idx].date && m
-                        .metric === sortedAll[idx].metric && m.value === sortedAll[idx].value);
-                    if (realIdx !== -1 && confirm('Удалить этот замер?')) {
-                        data.measurements.splice(realIdx, 1);
-                        saveData();
-                        updateMeasurementChart();
-                        populateHistoryFilter();
-                        renderHistoryTable(document.getElementById('historyFilterSelect').value);
-                    }
-                });
-            });
-        }
-
-        // ============================================================
-        //  MODALS — NO BACKDROP CLOSE
-        // ============================================================
-        function closeModal(modalId) {
-            document.getElementById(modalId).classList.remove('show');
-        }
-
-        function openModal(modalId) {
-            document.getElementById(modalId).classList.add('show');
-        }
-
-        document.getElementById('closeProgramModalBtn').addEventListener('click', () => closeModal('programModal'));
-        document.getElementById('cancelProgramModal').addEventListener('click', () => closeModal('programModal'));
-
-        document.getElementById('closeDiaryModalBtn').addEventListener('click', () => closeModal('diaryModal'));
-        document.getElementById('cancelDiaryModal').addEventListener('click', () => closeModal('diaryModal'));
-
-        document.getElementById('closeConfigModalBtn').addEventListener('click', () => closeModal('configModal'));
-        document.getElementById('cancelConfigModal').addEventListener('click', () => closeModal('configModal'));
-
-        document.getElementById('closeMeasurementModalBtn').addEventListener('click', () => closeModal('measurementModal'));
-        document.getElementById('cancelMeasurementModal').addEventListener('click', () => closeModal('measurementModal'));
-
-        document.getElementById('closeMetricsModalBtn').addEventListener('click', () => closeModal('metricsModal'));
-        document.getElementById('closeMetricsModal2').addEventListener('click', () => closeModal('metricsModal'));
-
-        document.getElementById('closeHistoryModalBtn').addEventListener('click', () => closeModal(
-        'measurementHistoryModal'));
-        document.getElementById('closeHistoryModalBtn2').addEventListener('click', () => closeModal(
-        'measurementHistoryModal'));
-
-        document.getElementById('closeCyclesModalBtn').addEventListener('click', () => closeModal('cyclesModal'));
-        document.getElementById('closeCyclesModalBtn2').addEventListener('click', () => closeModal('cyclesModal'));
-
-        document.getElementById('viewAllMeasurementsBtn').addEventListener('click', function() {
-            populateHistoryFilter();
-            renderHistoryTable(document.getElementById('historyFilterSelect').value);
-            openModal('measurementHistoryModal');
-        });
-
-        document.getElementById('applyHistoryFilterBtn').addEventListener('click', function() {
-            const filter = document.getElementById('historyFilterSelect').value;
-            currentHistoryFilter = filter;
-            renderHistoryTable(filter);
         });
 
         // ============================================================
-        //  PROGRAM MODAL LOGIC
-        // ============================================================
-        let editingProgramId = null;
-
-        function openProgramModal(program = null) {
-            const modal = document.getElementById('programModal');
-            const title = document.getElementById('programModalTitle');
-            const nameInput = document.getElementById('programNameInput');
-            const daysContainer = document.getElementById('programDaysContainer');
-
-            if (program) {
-                editingProgramId = program.id;
-                title.textContent = 'Редактировать программу';
-                nameInput.value = program.name;
-                daysContainer.innerHTML = '';
-                program.days.forEach((day, idx) => {
-                    addDayToModal(day.dayName, day.exercises, idx);
-                });
-            } else {
-                editingProgramId = null;
-                title.textContent = 'Создать программу';
-                nameInput.value = '';
-                daysContainer.innerHTML = '';
-                addDayToModal('День 1', [], 0);
-            }
-            openModal('programModal');
-        }
-
-        function addDayToModal(dayName = '', exercises = [], index = null) {
-            const container = document.getElementById('programDaysContainer');
-            const idx = index !== null ? index : container.children.length;
-            const div = document.createElement('div');
-            div.className = 'day-block';
-            div.dataset.index = idx;
-
-            const exercisesHtml = exercises.map(ex => `
-                <div class="exercise-row">
-                    <input type="text" class="exercise-name-input" placeholder="Название упражнения" value="${ex}">
-                    <button class="btn btn-sm btn-outline remove-exercise-btn">✕</button>
-                </div>
-            `).join('');
-
-            div.innerHTML = `
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
-                    <input type="text" class="day-name-input" placeholder="Название тренировочного дня" value="${dayName}" style="flex:1;min-width:120px;font-weight:600;">
-                    <button class="btn btn-sm btn-danger remove-day-btn">Удалить день</button>
-                </div>
-                <div class="day-exercises">
-                    ${exercisesHtml}
-                </div>
-                <button class="btn btn-sm btn-outline add-exercise-btn" style="margin-top:10px;width:100%;">+ Добавить упражнение</button>
-            `;
-            container.appendChild(div);
-
-            div.querySelector('.remove-day-btn').addEventListener('click', function() {
-                div.remove();
-                container.querySelectorAll('.day-block').forEach((b, i) => b.dataset.index = i);
-            });
-            div.querySelector('.add-exercise-btn').addEventListener('click', function() {
-                const exContainer = div.querySelector('.day-exercises');
-                const row = document.createElement('div');
-                row.className = 'exercise-row';
-                row.innerHTML = `
-                    <input type="text" class="exercise-name-input" placeholder="Название упражнения">
-                    <button class="btn btn-sm btn-outline remove-exercise-btn">✕</button>
-                `;
-                exContainer.appendChild(row);
-                row.querySelector('.remove-exercise-btn').addEventListener('click', () => row.remove());
-            });
-            div.querySelectorAll('.remove-exercise-btn').forEach(btn => {
-                btn.addEventListener('click', function() { this.closest('.exercise-row').remove(); });
-            });
-        }
-
-        document.getElementById('addDayBtn').addEventListener('click', () => addDayToModal('Новый день', []));
-
-        document.getElementById('saveProgramBtn').addEventListener('click', function() {
-            const name = document.getElementById('programNameInput').value.trim();
-            if (!name) { alert('Введите название программы'); return; }
-
-            const dayBlocks = document.querySelectorAll('#programDaysContainer .day-block');
-            const days = [];
-            let valid = true;
-
-            dayBlocks.forEach(block => {
-                const dayName = block.querySelector('.day-name-input').value.trim();
-                if (!dayName) { valid = false;
-                    alert('Название дня не может быть пустым'); return; }
-                const exerciseInputs = block.querySelectorAll('.exercise-name-input');
-                const exercises = [];
-                exerciseInputs.forEach(inp => {
-                    const val = inp.value.trim();
-                    if (val) exercises.push(val);
-                });
-                if (exercises.length === 0) { valid = false;
-                    alert(`В дне "${dayName}" нет упражнений`); return; }
-                days.push({ dayName, exercises });
-            });
-            if (!valid) return;
-
-            if (editingProgramId !== null) {
-                const program = data.programs.find(p => p.id === editingProgramId);
-                if (program) { program.name = name;
-                    program.days = days; }
-            } else {
-                data.programs.push({ id: genId(), name: name, days: days });
-            }
-            saveData();
-            renderPrograms();
-            populateAllSelects();
-            closeModal('programModal');
-        });
-
-        window.editProgram = (id) => { const p = data.programs.find(x => x.id === id); if (p) openProgramModal(p); };
-        window.deleteProgram = (id) => {
-            if (!confirm('Удалить программу?')) return;
-            data.programs = data.programs.filter(p => p.id !== id);
-            // НЕ удаляем записи дневника, они остаются
-            saveData();
-            renderPrograms();
-            populateAllSelects();
-        };
-
-        // ============================================================
-        //  DIARY MODAL LOGIC
+        //  DIARY LOGIC & COPY PREVIOUS WORKOUT
         // ============================================================
         function openDiaryModal(entryId = null) {
-            const modal = document.getElementById('diaryModal');
-            const title = document.getElementById('diaryModalTitle');
-            const dateInput = document.getElementById('diaryDateInput');
-
             populateDiaryProgramSelect();
-
             const programSelect = document.getElementById('diaryProgramSelect');
-            programSelect.onchange = function() {
-                const programId = Number(this.value);
-                if (programId) {
-                    loadDiaryDays(programId);
-                    loadDiaryExercises();
-                } else {
-                    document.getElementById('diaryDaySelect').innerHTML = '<option value="">Выберите программу</option>';
-                    document.getElementById('diaryExercisesContainer').innerHTML = '<p>Выберите программу</p>';
-                }
-            };
-
             const daySelect = document.getElementById('diaryDaySelect');
-            daySelect.onchange = function() {
+
+            programSelect.onchange = function() {
+                loadDiaryDays(Number(this.value));
                 loadDiaryExercises();
             };
-
-            // Ручной режим: выбор цикла и недели
-            const manualDiv = document.getElementById('manualCycleWeekSelect');
-            const cycleSelect = document.getElementById('diaryCycleSelect');
-            const weekSelect = document.getElementById('diaryWeekSelect');
-
-            if (data.config.cycleMode === 'manual') {
-                manualDiv.style.display = 'block';
-                // Заполняем циклы
-                cycleSelect.innerHTML = data.config.cycles.map(c =>
-                    `<option value="${c.id}">${c.name}</option>`
-                ).join('');
-                if (cycleSelect.options.length > 0) {
-                    cycleSelect.value = data.config.cycles[data.config.cycles.length - 1].id;
-                }
-                // При смене цикла обновляем недели
-                cycleSelect.onchange = function() {
-                    const cycleId = Number(this.value);
-                    const cycle = data.config.cycles.find(c => c.id === cycleId);
-                    if (cycle) {
-                        weekSelect.innerHTML = cycle.weeks.map(w =>
-                            `<option value="${w.id}">${w.name} (${w.type})</option>`
-                        ).join('');
-                    } else {
-                        weekSelect.innerHTML = '';
-                    }
-                };
-                // Триггерим смену
-                cycleSelect.dispatchEvent(new Event('change'));
-            } else {
-                manualDiv.style.display = 'none';
-            }
+            daySelect.onchange = () => loadDiaryExercises();
 
             if (entryId) {
                 editingDiaryId = entryId;
-                title.textContent = 'Редактировать запись';
                 const entry = data.diary.find(d => d.id === entryId);
-                if (!entry) { alert('Запись не найдена'); return; }
-                dateInput.value = entry.date;
-                document.getElementById('diaryProgramSelect').value = entry.programId;
+                document.getElementById('diaryDateInput').value = entry.date;
+                programSelect.value = entry.programId;
+                document.getElementById('diaryNoteInput').value = entry.note || '';
+                document.getElementById('diaryRpeSelect').value = entry.rpe || '';
                 loadDiaryDays(entry.programId, entry.dayIndex);
                 loadDiaryExercises(entry.exercises);
-                if (data.config.cycleMode === 'manual') {
-                    if (entry.cycleId) cycleSelect.value = entry.cycleId;
-                    cycleSelect.dispatchEvent(new Event('change'));
-                    if (entry.weekId) weekSelect.value = entry.weekId;
-                }
-                const info = getCycleInfo(entry);
-                document.getElementById('diaryCycleDisplay').textContent =
-                    `Текущий цикл: ${info.cycle} | Неделя: ${info.weekNumber} | Тип: ${info.weekType}`;
             } else {
                 editingDiaryId = null;
-                title.textContent = 'Новая запись';
-                dateInput.value = new Date().toISOString().slice(0, 10);
-                // Автовыбор программы
-                let progId = data.config.favoriteProgramId;
-                if (!progId || !data.programs.some(p => p.id === progId)) {
-                    if (data.programs.length > 0) progId = data.programs[0].id;
-                }
-                if (progId) {
-                    document.getElementById('diaryProgramSelect').value = progId;
-                    loadDiaryDays(progId, 0);
-                    loadDiaryExercises();
-                }
-                if (data.config.cycleMode === 'manual' && data.config.cycles.length > 0) {
-                    const lastCycle = data.config.cycles[data.config.cycles.length - 1];
-                    cycleSelect.value = lastCycle.id;
-                    cycleSelect.dispatchEvent(new Event('change'));
-                    if (lastCycle.weeks.length > 0) {
-                        weekSelect.value = lastCycle.weeks[lastCycle.weeks.length - 1].id;
-                    }
-                }
-                if (data.config.cycleMode === 'auto') {
-                    if (data.config.method === 'count') {
-                        document.getElementById('diaryCycleDisplay').textContent =
-                            `Цикл/неделя будут рассчитаны после сохранения (по счету тренировок).`;
-                    } else {
-                        const info = getCycleInfoByDate(dateInput.value);
-                        document.getElementById('diaryCycleDisplay').textContent =
-                            `Ожидается цикл: ${info.cycle} | Неделя: ${info.weekNumber} | Тип: ${info.weekType}`;
-                    }
-                }
+                document.getElementById('diaryDateInput').value = new Date().toISOString().slice(0, 10);
+                document.getElementById('diaryNoteInput').value = '';
+                document.getElementById('diaryRpeSelect').value = '';
+                if (data.config.favoriteProgramId) programSelect.value = data.config.favoriteProgramId;
+                programSelect.dispatchEvent(new Event('change'));
             }
 
-            dateInput.onchange = function() {
-                if (data.config.cycleMode === 'auto' && data.config.method === 'date') {
-                    const info = getCycleInfoByDate(this.value);
-                    document.getElementById('diaryCycleDisplay').textContent =
-                        `Ожидается цикл: ${info.cycle} | Неделя: ${info.weekNumber} | Тип: ${info.weekType}`;
-                }
-            };
             openModal('diaryModal');
         }
 
+        document.getElementById('copyPrevWorkoutBtn').onclick = () => {
+            const programId = Number(document.getElementById('diaryProgramSelect').value);
+            const dayIndex = parseInt(document.getElementById('diaryDaySelect').value);
+
+            const prev = data.diary.filter(d => d.programId === programId && d.dayIndex === dayIndex)
+                .sort((a, b) => b.date.localeCompare(a.date))[0];
+
+            if (prev) {
+                loadDiaryExercises(prev.exercises);
+                showToast('Скопированы данные предыдущей тренировки');
+            } else {
+                showToast('Предыдущих тренировок этого дня не найдено');
+            }
+        };
+
         function populateDiaryProgramSelect() {
             const select = document.getElementById('diaryProgramSelect');
-            const currentVal = select.value;
             select.innerHTML = data.programs.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
-            // если есть избранная, выбираем её
-            if (data.config.favoriteProgramId && data.programs.some(p => p.id === data.config.favoriteProgramId)) {
-                select.value = data.config.favoriteProgramId;
-            } else if (currentVal && data.programs.some(p => p.id == currentVal)) {
-                select.value = currentVal;
-            } else if (data.programs.length > 0) {
-                select.value = data.programs[0].id;
-            }
         }
 
-        function loadDiaryDays(programId, selectedDayIndex = null) {
+        function loadDiaryDays(programId, selectedDayIndex = 0) {
             const program = data.programs.find(p => p.id === programId);
             const daySelect = document.getElementById('diaryDaySelect');
-            if (program && program.days && program.days.length > 0) {
-                daySelect.innerHTML = program.days.map((d, idx) =>
-                    `<option value="${idx}" ${idx === selectedDayIndex ? 'selected' : ''}>${d.dayName}</option>`).join(
-                    '');
-                if (selectedDayIndex === null) daySelect.selectedIndex = 0;
+            if (program && program.days.length) {
+                daySelect.innerHTML = program.days.map((d, i) => `<option value="${i}" ${i === selectedDayIndex ? 'selected' : ''}>${d.dayName}</option>`).join('');
             } else {
-                daySelect.innerHTML = '<option value="">Нет доступных дней</option>';
+                daySelect.innerHTML = '<option value="">Нет дней</option>';
             }
         }
 
         function loadDiaryExercises(existingExercises = null) {
             const container = document.getElementById('diaryExercisesContainer');
             const programId = Number(document.getElementById('diaryProgramSelect').value);
-            const dayIndex = parseInt(document.getElementById('diaryDaySelect').value);
+            const dayIndex = parseInt(document.getElementById('diaryDaySelect').value) || 0;
             const program = data.programs.find(p => p.id === programId);
-            if (!program || !program.days || !program.days[dayIndex]) {
-                container.innerHTML = '<p>Выберите программу и день</p>';
-                return;
-            }
-            const exerciseNames = program.days[dayIndex].exercises;
-            if (!exerciseNames || exerciseNames.length === 0) {
-                container.innerHTML = '<p>В этом дне нет упражнений</p>';
+
+            if (!program || !program.days[dayIndex]) {
+                container.innerHTML = '';
                 return;
             }
 
-            let exercisesMap = {};
-            if (existingExercises) { existingExercises.forEach(ex => exercisesMap[ex.exerciseName] = ex.sets); }
+            const exNames = program.days[dayIndex].exercises;
+            let exMap = {};
+            if (existingExercises) existingExercises.forEach(e => exMap[e.exerciseName] = e.sets);
 
-            container.innerHTML = exerciseNames.map((exName, idx) => {
-                const sets = exercisesMap[exName] || [{ weight: '', reps: '' }];
-                const setsHtml = sets.map((s, i) => `
-                    <div class="set-row">
-                        <input type="number" class="set-weight" placeholder="Вес (кг)" step="0.5" value="${s.weight || ''}">
-                        <input type="number" class="set-reps" placeholder="Повторения" step="1" value="${s.reps || ''}">
-                        <button class="btn btn-sm btn-outline remove-set-btn" title="Удалить подход">✕</button>
-                    </div>
-                `).join('');
+            container.innerHTML = exNames.map(name => {
+                const prevSets = getPreviousExerciseSets(name);
+                const hasExisting = existingExercises && exMap[name];
+                
+                const sets = hasExisting ? exMap[name] : (prevSets.length ? prevSets.map(() => ({ weight: '', reps: '' })) : [{ weight: '', reps: '' }]);
+
+                const setsHtml = sets.map((s, idx) => {
+                    const prevSet = prevSets[idx] || prevSets[prevSets.length - 1];
+                    const weightPlaceholder = prevSet && prevSet.weight !== undefined ? `Пред.: ${prevSet.weight} кг` : 'Вес кг';
+                    const repsPlaceholder = prevSet && prevSet.reps !== undefined ? `Пред.: ${prevSet.reps}` : 'Повторы';
+
+                    const weightVal = (s.weight !== undefined && s.weight !== '') ? s.weight : '';
+                    const repsVal = (s.reps !== undefined && s.reps !== '') ? s.reps : '';
+
+                    return `
+                        <div class="set-row">
+                            <input type="number" class="set-weight" placeholder="${weightPlaceholder}" step="0.5" value="${weightVal}">
+                            <input type="number" class="set-reps" placeholder="${repsPlaceholder}" step="1" value="${repsVal}">
+                            <button class="btn btn-sm btn-outline remove-set-btn">✕</button>
+                        </div>
+                    `;
+                }).join('');
 
                 return `
-                    <div class="card" style="margin-top:12px;box-shadow:none;border-color:var(--border-color);padding:14px 12px;">
-                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;border-bottom:1px solid var(--bg-color);padding-bottom:6px;flex-wrap:wrap;gap:6px;">
-                            <strong style="color:var(--primary);font-size:1rem;">${exName}</strong>
+                    <div class="card" style="margin-bottom:10px;padding:12px;" data-exname="${name}">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                            <strong style="color:var(--primary);font-size:0.9rem;">${name}</strong>
                             <button class="btn btn-sm btn-outline add-set-btn">+ Подход</button>
                         </div>
                         <div class="sets-container">${setsHtml}</div>
@@ -2214,718 +1616,698 @@
             }).join('');
 
             container.querySelectorAll('.add-set-btn').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    const setsContainer = this.closest('.card').querySelector('.sets-container');
+                btn.onclick = function() {
+                    const card = this.closest('.card');
+                    const name = card.dataset.exname;
+                    const prevSets = getPreviousExerciseSets(name);
+                    const setsContainer = card.querySelector('.sets-container');
+                    const setIndex = setsContainer.querySelectorAll('.set-row').length;
+
+                    const prevSet = prevSets[setIndex] || prevSets[prevSets.length - 1];
+                    const weightPlaceholder = prevSet && prevSet.weight !== undefined ? `Пред.: ${prevSet.weight} кг` : 'Вес кг';
+                    const repsPlaceholder = prevSet && prevSet.reps !== undefined ? `Пред.: ${prevSet.reps}` : 'Повторы';
+
                     const row = document.createElement('div');
                     row.className = 'set-row';
                     row.innerHTML = `
-                        <input type="number" class="set-weight" placeholder="Вес (кг)" step="0.5">
-                        <input type="number" class="set-reps" placeholder="Повторения" step="1">
+                        <input type="number" class="set-weight" placeholder="${weightPlaceholder}" step="0.5">
+                        <input type="number" class="set-reps" placeholder="${repsPlaceholder}" step="1">
                         <button class="btn btn-sm btn-outline remove-set-btn">✕</button>
                     `;
                     setsContainer.appendChild(row);
-                    row.querySelector('.remove-set-btn').addEventListener('click', () => row.remove());
-                });
+                    row.querySelector('.remove-set-btn').onclick = () => row.remove();
+                };
             });
+
             container.querySelectorAll('.remove-set-btn').forEach(btn => {
-                btn.addEventListener('click', function() { this.closest('.set-row').remove(); });
+                btn.onclick = function() { this.closest('.set-row').remove(); };
             });
         }
 
-        document.getElementById('addEntryBtn').addEventListener('click', function() {
-            if (data.programs.length === 0) { alert('Сначала создайте программу тренировок!'); return; }
-            openDiaryModal(null);
-        });
-
-        window.editDiaryEntry = (id) => openDiaryModal(id);
+        document.getElementById('addEntryBtn').addEventListener('click', () => openDiaryModal());
 
         document.getElementById('saveDiaryBtn').addEventListener('click', function() {
             const date = document.getElementById('diaryDateInput').value;
-            if (!date) { alert('Выберите дату'); return; }
-
             const programId = Number(document.getElementById('diaryProgramSelect').value);
             const dayIndex = parseInt(document.getElementById('diaryDaySelect').value);
+            const note = document.getElementById('diaryNoteInput').value.trim();
+            const rpe = document.getElementById('diaryRpeSelect').value;
             const program = data.programs.find(p => p.id === programId);
-            if (!program) { alert('Программа не найдена'); return; }
 
-            const exercisesData = [];
-            const cards = document.querySelectorAll('#diaryExercisesContainer .card');
-            cards.forEach((card, idx) => {
-                const exName = program.days[dayIndex].exercises[idx];
-                if (!exName) return;
-                const setRows = card.querySelectorAll('.set-row');
-                const sets = [];
-                setRows.forEach(row => {
-                    const weight = parseFloat(row.querySelector('.set-weight').value);
-                    const reps = parseInt(row.querySelector('.set-reps').value);
-                    if (!isNaN(weight) && !isNaN(reps) && weight >= 0 && reps > 0) sets.push({ weight,
-                        reps });
-                });
-                if (sets.length > 0) exercisesData.push({ exerciseName: exName, sets });
-            });
-            if (exercisesData.length === 0) { alert('Добавьте хотя бы один подход в упражнении'); return; }
-
-            let cycleId = null,
-                weekId = null;
-            if (data.config.cycleMode === 'manual') {
-                cycleId = Number(document.getElementById('diaryCycleSelect').value);
-                weekId = Number(document.getElementById('diaryWeekSelect').value);
-                if (!cycleId || !weekId) { alert('Выберите цикл и неделю'); return; }
+            if (!date || !program) {
+                showToast('⚠️ Укажите дату и выберите программу');
+                return;
             }
 
-            if (editingDiaryId !== null) {
+            const exercisesData = [];
+            document.querySelectorAll('#diaryExercisesContainer .card').forEach((card) => {
+                const exName = card.dataset.exname;
+                const sets = [];
+                card.querySelectorAll('.set-row').forEach(r => {
+                    const w = parseFloat(r.querySelector('.set-weight').value);
+                    const reps = parseInt(r.querySelector('.set-reps').value);
+                    if (!isNaN(w) && !isNaN(reps)) sets.push({ weight: w, reps });
+                });
+                if (sets.length) exercisesData.push({ exerciseName: exName, sets });
+            });
+
+            if (!exercisesData.length) { showToast('Заполните хотя бы 1 подход'); return; }
+
+            if (editingDiaryId) {
                 const entry = data.diary.find(d => d.id === editingDiaryId);
                 if (entry) {
                     entry.date = date;
                     entry.programId = programId;
                     entry.dayIndex = dayIndex;
                     entry.exercises = exercisesData;
-                    if (data.config.cycleMode === 'manual') {
-                        entry.cycleId = cycleId;
-                        entry.weekId = weekId;
-                    }
+                    entry.note = note;
+                    entry.rpe = rpe;
                 }
             } else {
-                const newEntry = {
+                data.diary.push({
                     id: genId(),
-                    date: date,
-                    programId: programId,
-                    dayIndex: dayIndex,
-                    exercises: exercisesData
-                };
-                if (data.config.cycleMode === 'manual') {
-                    newEntry.cycleId = cycleId;
-                    newEntry.weekId = weekId;
-                }
-                data.diary.push(newEntry);
-            }
-            saveData();
-            renderDiary();
-            populateAllSelects();
-            closeModal('diaryModal');
-        });
-
-        window.deleteDiaryEntry = (id) => {
-            if (!confirm('Удалить запись?')) return;
-            data.diary = data.diary.filter(d => d.id !== id);
-            saveData();
-            renderDiary();
-            populateAllSelects();
-        };
-
-        document.getElementById('applyFilterBtn').addEventListener('click', renderDiary);
-        document.getElementById('clearFilterBtn').addEventListener('click', function() {
-            document.getElementById('cycleFilter').value = 'all';
-            renderDiary();
-        });
-
-        // ============================================================
-        //  CONFIG
-        // ============================================================
-        document.getElementById('configBtn').addEventListener('click', function() {
-            const modal = document.getElementById('configModal');
-            document.getElementById('favoriteProgramSelect').value = data.config.favoriteProgramId || '';
-            document.getElementById('cycleModeSelect').value = data.config.cycleMode || 'auto';
-            document.getElementById('configMethod').value = data.config.method;
-            document.getElementById('configStartDate').value = data.config.startDate;
-            document.getElementById('configWeekTypes').value = data.config.weekTypes.join(', ');
-            document.getElementById('configWorkoutsPerWeek').value = data.config.workoutsPerWeek;
-            toggleConfigFields();
-            toggleCycleModeFields();
-            openModal('configModal');
-        });
-
-        document.getElementById('cycleModeSelect').addEventListener('change', toggleCycleModeFields);
-        document.getElementById('configMethod').addEventListener('change', toggleConfigFields);
-
-        function toggleConfigFields() {
-            const method = document.getElementById('configMethod').value;
-            document.getElementById('configDateGroup').style.display = method === 'date' ? 'block' : 'none';
-            document.getElementById('configCountGroup').style.display = method === 'count' ? 'block' : 'none';
-        }
-
-        function toggleCycleModeFields() {
-            const mode = document.getElementById('cycleModeSelect').value;
-            document.getElementById('configAutoGroup').style.display = mode === 'auto' ? 'block' : 'none';
-        }
-
-        function populateFavoriteSelect() {
-            const select = document.getElementById('favoriteProgramSelect');
-            const currentVal = select.value;
-            select.innerHTML = '<option value="">Не выбрана</option>' +
-                data.programs.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
-            if (currentVal && data.programs.some(p => p.id == currentVal)) select.value = currentVal;
-            else if (data.config.favoriteProgramId && data.programs.some(p => p.id === data.config.favoriteProgramId))
-                select.value = data.config.favoriteProgramId;
-        }
-
-        document.getElementById('saveConfigBtn').addEventListener('click', function() {
-            const favoriteId = Number(document.getElementById('favoriteProgramSelect').value) || null;
-            const cycleMode = document.getElementById('cycleModeSelect').value;
-            const method = document.getElementById('configMethod').value;
-            const startDate = document.getElementById('configStartDate').value;
-            const weekTypesStr = document.getElementById('configWeekTypes').value.trim();
-            const workoutsPerWeek = parseInt(document.getElementById('configWorkoutsPerWeek').value);
-
-            if (cycleMode === 'auto') {
-                if (!weekTypesStr) { alert('Укажите типы недель'); return; }
-                const weekTypes = weekTypesStr.split(',').map(s => s.trim()).filter(s => s);
-                if (weekTypes.length === 0) { alert('Введите хотя бы один тип недели'); return; }
-                if (method === 'date' && !startDate) { alert('Укажите дату начала'); return; }
-                if (method === 'count' && (isNaN(workoutsPerWeek) || workoutsPerWeek < 1)) { alert(
-                        'Укажите корректное кол-во (≥1)'); return; }
-                data.config.weekTypes = weekTypes;
-                data.config.workoutsPerWeek = workoutsPerWeek;
-                data.config.method = method;
-                data.config.startDate = startDate;
-            } else {
-                // ручной режим: если нет циклов, создаём дефолтный
-                if (data.config.cycles.length === 0) {
-                    data.config.cycles.push({
-                        id: genId(),
-                        name: 'Цикл 1',
-                        weeks: [{ id: genId(), name: 'Неделя 1', type: 'силовая' }]
-                    });
-                }
-            }
-
-            data.config.favoriteProgramId = favoriteId;
-            data.config.cycleMode = cycleMode;
-            saveData();
-            renderDiary();
-            populateFilterOptions();
-            renderPrograms();
-            populateFavoriteSelect();
-            closeModal('configModal');
-        });
-
-        function populateFilterOptions() {
-            const select = document.getElementById('cycleFilter');
-            const current = select.value;
-            select.innerHTML = '<option value="all">Все</option>';
-            const types = data.config.weekTypes;
-            types.forEach(t => { select.appendChild(new Option(t, t)); });
-            select.value = current;
-            // также заполняем фильтр для графиков
-            const weekTypeFilter = document.getElementById('weekTypeFilter');
-            const currentFilter = weekTypeFilter.value;
-            weekTypeFilter.innerHTML = '<option value="all">Все</option>';
-            types.forEach(t => { weekTypeFilter.appendChild(new Option(t, t)); });
-            if (currentFilter && types.includes(currentFilter)) weekTypeFilter.value = currentFilter;
-        }
-
-        // ============================================================
-        //  CYCLES MANAGEMENT
-        // ============================================================
-        document.getElementById('manageCyclesBtn').addEventListener('click', function() {
-            if (data.config.cycleMode !== 'manual') {
-                alert('Ручное управление циклами доступно только в ручном режиме. Переключите режим в настройках.');
-                return;
-            }
-            renderCyclesList();
-            openModal('cyclesModal');
-        });
-
-        function renderCyclesList() {
-            const container = document.getElementById('cyclesListContainer');
-            let html = '';
-            data.config.cycles.forEach((cycle, ci) => {
-                html += `<div style="background:var(--bg-color);padding:12px;border-radius:var(--radius-md);margin-bottom:12px;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-                        <input type="text" value="${cycle.name}" data-cycle-id="${cycle.id}" class="cycle-name-input" style="flex:1;min-width:120px;font-weight:600;">
-                        <button class="btn btn-sm btn-danger" onclick="deleteCycle(${cycle.id})">🗑️ Удалить цикл</button>
-                    </div>
-                    <div style="margin-top:10px;">
-                        ${cycle.weeks.map((week, wi) => `
-                            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap;">
-                                <input type="text" value="${week.name}" data-week-id="${week.id}" class="week-name-input" style="flex:1;min-width:100px;">
-                                <select data-week-id="${week.id}" class="week-type-select">
-                                    ${data.config.weekTypes.map(t => `<option value="${t}" ${t === week.type ? 'selected' : ''}>${t}</option>`).join('')}
-                                </select>
-                                <button class="btn btn-sm btn-danger" onclick="deleteWeek(${cycle.id}, ${week.id})">✕</button>
-                            </div>
-                        `).join('')}
-                    </div>
-                    <button class="btn btn-sm btn-outline" onclick="addWeek(${cycle.id})" style="margin-top:8px;">+ Добавить неделю</button>
-                </div>`;
-            });
-            container.innerHTML = html;
-
-            // Сохраняем изменения названий циклов
-            container.querySelectorAll('.cycle-name-input').forEach(inp => {
-                inp.addEventListener('change', function() {
-                    const id = Number(this.dataset.cycleId);
-                    const cycle = data.config.cycles.find(c => c.id === id);
-                    if (cycle) {
-                        cycle.name = this.value.trim() || 'Цикл';
-                        saveData();
-                        renderDiary();
-                        renderCycleTabs();
-                    }
+                    date,
+                    programId,
+                    dayIndex,
+                    exercises: exercisesData,
+                    note,
+                    rpe
                 });
-            });
-            // Сохраняем изменения названий и типов недель
-            container.querySelectorAll('.week-name-input').forEach(inp => {
-                inp.addEventListener('change', function() {
-                    const id = Number(this.dataset.weekId);
-                    data.config.cycles.forEach(c => {
-                        const week = c.weeks.find(w => w.id === id);
-                        if (week) {
-                            week.name = this.value.trim() || 'Неделя';
-                            saveData();
-                            renderDiary();
-                            renderCycleTabs();
-                        }
-                    });
-                });
-            });
-            container.querySelectorAll('.week-type-select').forEach(sel => {
-                sel.addEventListener('change', function() {
-                    const id = Number(this.dataset.weekId);
-                    data.config.cycles.forEach(c => {
-                        const week = c.weeks.find(w => w.id === id);
-                        if (week) {
-                            week.type = this.value;
-                            saveData();
-                            renderDiary();
-                            renderCycleTabs();
-                        }
-                    });
-                });
-            });
-        }
+            }
 
-        window.deleteCycle = function(id) {
-            if (!confirm('Удалить цикл и все его недели?')) return;
-            data.config.cycles = data.config.cycles.filter(c => c.id !== id);
-            // Удаляем записи дневника, привязанные к этому циклу
-            data.diary = data.diary.filter(d => d.cycleId !== id);
-            saveData();
-            renderCyclesList();
             renderDiary();
-            renderCycleTabs();
-        };
-
-        window.addWeek = function(cycleId) {
-            const cycle = data.config.cycles.find(c => c.id === cycleId);
-            if (cycle) {
-                const newWeek = {
-                    id: genId(),
-                    name: `Неделя ${cycle.weeks.length + 1}`,
-                    type: data.config.weekTypes[0] || 'силовая'
-                };
-                cycle.weeks.push(newWeek);
-                saveData();
-                renderCyclesList();
-                renderDiary();
-                renderCycleTabs();
-            }
-        };
-
-        window.deleteWeek = function(cycleId, weekId) {
-            if (!confirm('Удалить неделю и все записи в ней?')) return;
-            const cycle = data.config.cycles.find(c => c.id === cycleId);
-            if (cycle) {
-                cycle.weeks = cycle.weeks.filter(w => w.id !== weekId);
-                data.diary = data.diary.filter(d => d.weekId !== weekId);
-                saveData();
-                renderCyclesList();
-                renderDiary();
-                renderCycleTabs();
-            }
-        };
-
-        document.getElementById('addCycleBtn').addEventListener('click', function() {
-            const newCycle = {
-                id: genId(),
-                name: `Цикл ${data.config.cycles.length + 1}`,
-                weeks: [{ id: genId(), name: 'Неделя 1', type: data.config.weekTypes[0] || 'силовая' }]
-            };
-            data.config.cycles.push(newCycle);
-            saveData();
-            renderCyclesList();
-            renderDiary();
-            renderCycleTabs();
-        });
-
-        // ============================================================
-        //  MEASUREMENTS
-        // ============================================================
-        function populateMetricsSelect() {
-            const select = document.getElementById('measurementMetricSelect');
-            const chartSelect = document.getElementById('measurementChartMetric');
-            select.innerHTML = data.config.metrics.map(m => `<option value="${m}">${m}</option>`).join('');
-            chartSelect.innerHTML = select.innerHTML;
-            if (data.config.metrics.includes('вес тела')) chartSelect.value = 'вес тела';
-            else if (chartSelect.options.length > 0) chartSelect.selectedIndex = 0;
-        }
-
-        document.getElementById('addMeasurementBtn').addEventListener('click', function() {
-            document.getElementById('measurementDateInput').value = new Date().toISOString().slice(0, 10);
-            populateMetricsSelect();
-            document.getElementById('measurementValueInput').value = '';
-            openModal('measurementModal');
-        });
-
-        document.getElementById('saveMeasurementBtn').addEventListener('click', function() {
-            const date = document.getElementById('measurementDateInput').value;
-            const metric = document.getElementById('measurementMetricSelect').value;
-            const value = parseFloat(document.getElementById('measurementValueInput').value);
-            if (!date || !metric || isNaN(value) || value <= 0) { alert('Проверьте введенные данные'); return; }
-            data.measurements.push({ date, metric, value });
-            saveData();
-            updateMeasurementChart();
-            if (document.getElementById('measurementHistoryModal').classList.contains('show')) {
-                populateHistoryFilter();
-                renderHistoryTable(document.getElementById('historyFilterSelect').value);
-            }
-            closeModal('measurementModal');
-        });
-
-        document.getElementById('manageMetricsBtn').addEventListener('click', function() {
-            renderMetricsList();
-            openModal('metricsModal');
-        });
-
-        function renderMetricsList() {
-            const container = document.getElementById('metricsList');
-            container.innerHTML = data.config.metrics.map((m, idx) =>
-                `<span class="metric-tag">${m} <span class="del-metric" data-idx="${idx}">✕</span></span>`
-            ).join(' ');
-            container.querySelectorAll('.del-metric').forEach(el => {
-                el.addEventListener('click', function() {
-                    const idx = parseInt(this.dataset.idx);
-                    if (confirm(`Удалить показатель "${data.config.metrics[idx]}"?`)) {
-                        data.config.metrics.splice(idx, 1);
-                        saveData();
-                        renderMetricsList();
-                        populateMetricsSelect();
-                    }
-                });
-            });
-        }
-
-        document.getElementById('addMetricBtn').addEventListener('click', function() {
-            const input = document.getElementById('newMetricInput');
-            const val = input.value.trim();
-            if (!val || data.config.metrics.includes(val)) { alert('Некорректно или уже существует'); return; }
-            data.config.metrics.push(val);
-            saveData();
-            renderMetricsList();
-            populateMetricsSelect();
-            input.value = '';
-        });
-
-        // ============================================================
-        //  CHARTS
-        // ============================================================
-        let measurementChartInstance = null;
-
-        function updateMeasurementChart() {
-            const metric = document.getElementById('measurementChartMetric').value;
-            if (measurementChartInstance) measurementChartInstance.destroy();
-            if (!metric) return;
-            const dataPoints = data.measurements.filter(m => m.metric === metric).sort((a, b) => a.date.localeCompare(b
-            .date));
-            if (dataPoints.length === 0) return;
-
-            const ctx = document.getElementById('weightChart').getContext('2d');
-            measurementChartInstance = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: dataPoints.map(m => new Date(m.date).toLocaleDateString('ru-RU')),
-                    datasets: [{
-                        label: metric,
-                        data: dataPoints.map(m => m.value),
-                        borderColor: '#4f46e5',
-                        backgroundColor: 'rgba(79,70,229,0.1)',
-                        fill: true,
-                        tension: 0.3,
-                        pointRadius: 4
-                    }]
-                },
-                options: { responsive: true, maintainAspectRatio: false }
-            });
-        }
-        document.getElementById('updateMeasurementChartBtn').addEventListener('click', updateMeasurementChart);
-
-        let exerciseChartInstance = null;
-
-        function populateExerciseSelect() {
-            const allExercises = new Set();
-            data.diary.forEach(entry => entry.exercises.forEach(ex => allExercises.add(ex.exerciseName)));
-            const opts = Array.from(allExercises).map(name => `<option value="${name}">${name}</option>`).join('');
-            document.getElementById('exerciseSelect').innerHTML = opts;
-            document.getElementById('rmExerciseSelect').innerHTML = opts;
-        }
-
-        function populateAllSelects() {
             populateExerciseSelect();
-            populateDiaryProgramSelect();
-            populateFilterOptions();
-            populateMetricsSelect();
-            populateFavoriteSelect();
+            closeModal('diaryModal');
+            showToast('✅ Тренировка сохранена!');
+        });
+
+        window.editDiaryEntry = (id) => openDiaryModal(id);
+        window.deleteDiaryEntry = (id) => {
+            if (confirm('Удалить запись?')) {
+                data.diary = data.diary.filter(d => d.id !== id);
+                renderDiary();
+                showToast('Запись удалена');
+            }
+        };
+
+        // ============================================================
+        //  REST TIMER SYSTEM
+        // ============================================================
+        let timerInterval = null;
+        let timerSeconds = 0;
+
+        function addTimerSeconds(sec) {
+            timerSeconds += sec;
+            updateTimerDisplay();
+            document.getElementById('timerResetBtn').style.display = 'inline-block';
+            if (!timerInterval) {
+                timerInterval = setInterval(() => {
+                    if (timerSeconds > 0) {
+                        timerSeconds--;
+                        updateTimerDisplay();
+                    } else {
+                        resetTimer();
+                        if ('vibrate' in navigator) navigator.vibrate([200, 100, 200]);
+                        showToast('🔔 Время отдыха истёкло!');
+                    }
+                }, 1000);
+            }
         }
+
+        function updateTimerDisplay() {
+            const m = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+            const s = (timerSeconds % 60).toString().padStart(2, '0');
+            document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerSeconds = 0;
+            updateTimerDisplay();
+            document.getElementById('timerResetBtn').style.display = 'none';
+        }
+
+        // ============================================================
+        //  CHARTS & STATS
+        // ============================================================
+        let exerciseChartInstance = null;
 
         function updateExerciseChart() {
             const exName = document.getElementById('exerciseSelect').value;
             const metric = document.getElementById('metricSelect').value;
             const weekTypeFilter = document.getElementById('weekTypeFilter').value;
-            if (exerciseChartInstance) exerciseChartInstance.destroy();
+
+            if (exerciseChartInstance) {
+                exerciseChartInstance.destroy();
+                exerciseChartInstance = null;
+            }
             if (!exName) return;
 
-            let entries = data.diary.filter(entry => entry.exercises.some(ex => ex.exerciseName === exName))
+            let entries = data.diary.filter(e => e.exercises.some(x => x.exerciseName === exName))
                 .sort((a, b) => a.date.localeCompare(b.date));
 
-            // Фильтр по типу недели
             if (weekTypeFilter !== 'all') {
-                entries = entries.filter(entry => {
-                    const info = getCycleInfo(entry);
-                    return info.weekType === weekTypeFilter;
-                });
+                entries = entries.filter(e => getCycleInfo(e).weekType === weekTypeFilter);
             }
 
-            if (entries.length === 0) return;
+            if (!entries.length) return;
 
             const ctx = document.getElementById('exerciseChart').getContext('2d');
 
             if (metric === 'weightAndReps') {
-                // Отображаем две линии: вес и повторения
-                const weightData = entries.map(entry => {
+                const weightData = [];
+                const repsData = [];
+
+                entries.forEach(entry => {
                     const ex = entry.exercises.find(e => e.exerciseName === exName);
-                    if (!ex || ex.sets.length === 0) return 0;
-                    return Math.max(...ex.sets.map(s => s.weight));
+                    let bestSet = { weight: 0, reps: 0, rm: -1 };
+
+                    if (ex && ex.sets.length) {
+                        ex.sets.forEach(s => {
+                            const rm = s.weight * (1 + 0.0333 * s.reps);
+                            if (rm > bestSet.rm) {
+                                bestSet = { weight: s.weight, reps: s.reps, rm };
+                            }
+                        });
+                    }
+                    weightData.push(bestSet.weight);
+                    repsData.push(bestSet.reps);
                 });
-                const repsData = entries.map(entry => {
-                    const ex = entry.exercises.find(e => e.exerciseName === exName);
-                    if (!ex || ex.sets.length === 0) return 0;
-                    return Math.max(...ex.sets.map(s => s.reps));
-                });
+
                 exerciseChartInstance = new Chart(ctx, {
                     type: 'line',
                     data: {
-                        labels: entries.map(e => new Date(e.date).toLocaleDateString('ru-RU')),
-                        datasets: [{
-                            label: 'Макс. вес (кг)',
-                            data: weightData,
-                            borderColor: '#4f46e5',
-                            backgroundColor: 'rgba(79,70,229,0.1)',
-                            fill: false,
-                            tension: 0.3,
-                            pointRadius: 4,
-                            yAxisID: 'y'
-                        }, {
-                            label: 'Макс. повторения',
-                            data: repsData,
-                            borderColor: '#10b981',
-                            backgroundColor: 'rgba(16,185,129,0.1)',
-                            fill: false,
-                            tension: 0.3,
-                            pointRadius: 4,
-                            yAxisID: 'y1'
-                        }]
+                        labels: entries.map(e => formatDateSafe(e.date)),
+                        datasets: [
+                            {
+                                label: 'Вес (кг)',
+                                data: weightData,
+                                borderColor: '#4f46e5',
+                                backgroundColor: 'rgba(79,70,229,0.1)',
+                                tension: 0.2,
+                                yAxisID: 'y'
+                            },
+                            {
+                                label: 'Повторения',
+                                data: repsData,
+                                borderColor: '#10b981',
+                                backgroundColor: 'rgba(16,185,129,0.1)',
+                                tension: 0.2,
+                                yAxisID: 'y1'
+                            }
+                        ]
                     },
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
                         scales: {
-                            y: {
-                                type: 'linear',
-                                display: true,
-                                position: 'left',
-                                title: { display: true, text: 'Вес (кг)' }
-                            },
-                            y1: {
-                                type: 'linear',
-                                display: true,
-                                position: 'right',
-                                title: { display: true, text: 'Повторения' },
-                                grid: { drawOnChartArea: false }
-                            }
+                            y: { type: 'linear', position: 'left', title: { display: true, text: 'Вес (кг)' } },
+                            y1: { type: 'linear', position: 'right', title: { display: true, text: 'Повторы' }, grid: { drawOnChartArea: false } }
                         }
                     }
                 });
             } else {
-                // Обычный режим
                 const values = entries.map(entry => {
                     const ex = entry.exercises.find(e => e.exerciseName === exName);
-                    if (!ex || ex.sets.length === 0) return 0;
+                    if (!ex || !ex.sets.length) return 0;
                     if (metric === 'maxWeight') return Math.max(...ex.sets.map(s => s.weight));
-                    if (metric === 'avgWeight') return ex.sets.reduce((sum, s) => sum + s.weight, 0) / ex.sets
-                        .length;
                     if (metric === 'totalVolume') return ex.sets.reduce((sum, s) => sum + s.weight * s.reps, 0);
-                    if (metric === 'maxReps') return Math.max(...ex.sets.map(s => s.reps));
-                    if (metric === 'avgReps') return ex.sets.reduce((sum, s) => sum + s.reps, 0) / ex.sets.length;
-                    if (metric === 'estimated1RM') {
-                        let maxRm = 0;
-                        ex.sets.forEach(set => {
-                            const rm = set.weight * (1 + 0.0333 * set.reps);
-                            if (rm > maxRm) maxRm = rm;
-                        });
-                        return maxRm;
-                    }
+                    if (metric === 'estimated1RM') return Math.max(...ex.sets.map(s => s.weight * (1 + 0.0333 * s.reps)));
                     return 0;
                 });
 
                 exerciseChartInstance = new Chart(ctx, {
                     type: 'line',
                     data: {
-                        labels: entries.map(e => new Date(e.date).toLocaleDateString('ru-RU')),
+                        labels: entries.map(e => formatDateSafe(e.date)),
                         datasets: [{
-                            label: `${exName} (${metric})`,
+                            label: exName,
                             data: values,
-                            borderColor: '#10b981',
-                            backgroundColor: 'rgba(16,185,129,0.1)',
+                            borderColor: '#4f46e5',
+                            backgroundColor: 'rgba(79,70,229,0.1)',
                             fill: true,
-                            tension: 0.3,
-                            pointRadius: 4
+                            tension: 0.2
                         }]
                     },
                     options: { responsive: true, maintainAspectRatio: false }
                 });
             }
         }
-        document.getElementById('updateChartBtn').addEventListener('click', updateExerciseChart);
 
-        // ============================================================
-        //  RM CALCULATOR — improved best set selection
-        // ============================================================
-        function getBestSet(exerciseName) {
-            let bestRm = 0;
-            let bestWeight = 0,
-                bestReps = 0;
-            data.diary.forEach(entry => {
-                entry.exercises.forEach(ex => {
-                    if (ex.exerciseName === exerciseName) {
-                        ex.sets.forEach(set => {
-                            const rm = set.weight * (1 + 0.0333 * set.reps);
-                            if (rm > bestRm) {
-                                bestRm = rm;
-                                bestWeight = set.weight;
-                                bestReps = set.reps;
-                            }
-                        });
-                    }
-                });
+        let weightChartInstance = null;
+        function updateMeasurementChart() {
+            const metric = document.getElementById('measurementChartMetric').value;
+            if (weightChartInstance) {
+                weightChartInstance.destroy();
+                weightChartInstance = null;
+            }
+            if (!metric) return;
+
+            const pts = data.measurements.filter(m => m.metric === metric).sort((a, b) => a.date.localeCompare(b.date));
+            if (!pts.length) return;
+
+            const ctx = document.getElementById('weightChart').getContext('2d');
+            weightChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: pts.map(p => formatDateSafe(p.date)),
+                    datasets: [{
+                        label: metric,
+                        data: pts.map(p => p.value),
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16,185,129,0.1)',
+                        fill: true,
+                        tension: 0.2
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
             });
-            return { weight: bestWeight, reps: bestReps };
         }
 
-        document.getElementById('rmExerciseSelect').addEventListener('change', function() {
-            const best = getBestSet(this.value);
-            if (best.weight > 0 && best.reps > 0) {
-                document.getElementById('rmWeight').value = best.weight;
-                document.getElementById('rmReps').value = best.reps;
-                document.getElementById('calcRmBtn').click();
+        document.getElementById('exerciseSelect').addEventListener('change', updateExerciseChart);
+        document.getElementById('metricSelect').addEventListener('change', updateExerciseChart);
+        document.getElementById('weekTypeFilter').addEventListener('change', updateExerciseChart);
+        document.getElementById('measurementChartMetric').addEventListener('change', updateMeasurementChart);
+
+        // ============================================================
+        //  CONFIG & CYCLES MANAGING
+        // ============================================================
+        document.getElementById('configBtn').onclick = () => {
+            document.getElementById('favoriteProgramSelect').value = data.config.favoriteProgramId || '';
+            document.getElementById('configWeekTypes').value = data.config.weekTypes.join(', ');
+            openModal('configModal');
+        };
+
+        document.getElementById('saveConfigBtn').onclick = function() {
+            data.config.favoriteProgramId = Number(document.getElementById('favoriteProgramSelect').value) || null;
+            const types = document.getElementById('configWeekTypes').value.split(',').map(s => s.trim()).filter(Boolean);
+            if (types.length) data.config.weekTypes = types;
+
+            saveData();
+            renderDiary();
+            closeModal('configModal');
+            showToast('Настройки сохранены');
+        };
+
+        document.getElementById('manageCyclesBtn').onclick = function() {
+            renderCyclesList();
+            openModal('cyclesModal');
+        };
+
+        function renderCyclesList() {
+            const container = document.getElementById('cyclesListContainer');
+            container.innerHTML = data.config.cycles.map(c => `
+                <div class="card" style="margin-bottom:14px;">
+                    <div style="display:flex;gap:6px;margin-bottom:8px;">
+                        <input type="text" value="${c.name}" onchange="updateCycleName(${c.id}, this.value)" style="font-weight:700;">
+                        <button class="btn btn-sm btn-danger" onclick="deleteCycle(${c.id})">🗑️</button>
+                    </div>
+                    ${c.weeks.map(w => `
+                        <div style="background:var(--bg-color);padding:8px;border-radius:var(--radius-sm);margin:6px 0;display:flex;gap:6px;align-items:center;">
+                            <input type="text" value="${w.name}" onchange="updateWeekName(${c.id}, ${w.id}, this.value)">
+                            <select onchange="updateWeekType(${c.id}, ${w.id}, this.value)">
+                                ${data.config.weekTypes.map(t => `<option value="${t}" ${t === w.type ? 'selected' : ''}>${t}</option>`).join('')}
+                            </select>
+                            <button class="btn btn-sm btn-danger" onclick="deleteWeek(${c.id}, ${w.id})">✕</button>
+                        </div>
+                    `).join('')}
+                    <button class="btn btn-sm btn-outline" onclick="addWeekToCycle(${c.id})" style="margin-top:6px;">+ Неделя</button>
+                </div>
+            `).join('');
+        }
+
+        window.updateCycleName = (id, val) => { const c = data.config.cycles.find(x => x.id === id); if (c) c.name = val; saveData(); renderDiary(); };
+        window.deleteCycle = (id) => { 
+            if (confirm('Удалить цикл?')) {
+                data.config.cycles = data.config.cycles.filter(x => x.id !== id); 
+                if (currentCycleTab === id && data.config.cycles.length) {
+                    currentCycleTab = data.config.cycles[data.config.cycles.length - 1].id;
+                }
+                saveData(); renderCyclesList(); renderDiary(); 
+            }
+        };
+        window.addWeekToCycle = (cId) => {
+            const c = data.config.cycles.find(x => x.id === cId);
+            if (c) {
+                const wNum = c.weeks.length + 1;
+                c.weeks.push({ id: genId(), name: `Неделя ${wNum}`, type: data.config.weekTypes[(wNum - 1) % data.config.weekTypes.length] });
+            }
+            saveData(); renderCyclesList(); renderDiary();
+        };
+        window.updateWeekName = (cId, wId, val) => {
+            const c = data.config.cycles.find(x => x.id === cId);
+            const w = c ? c.weeks.find(x => x.id === wId) : null;
+            if (w) w.name = val; saveData(); renderDiary();
+        };
+        window.updateWeekType = (cId, wId, val) => {
+            const c = data.config.cycles.find(x => x.id === cId);
+            const w = c ? c.weeks.find(x => x.id === wId) : null;
+            if (w) w.type = val; saveData(); renderDiary();
+        };
+        window.deleteWeek = (cId, wId) => {
+            const c = data.config.cycles.find(x => x.id === cId);
+            if (c) c.weeks = c.weeks.filter(x => x.id !== wId);
+            saveData(); renderCyclesList(); renderDiary();
+        };
+
+        document.getElementById('addCycleBtn').onclick = () => {
+            const newCycleId = genId();
+            data.config.cycles.push({
+                id: newCycleId,
+                name: `Цикл ${data.config.cycles.length + 1}`,
+                weeks: [{ id: genId(), name: 'Неделя 1', type: data.config.weekTypes[0] }]
+            });
+            currentCycleTab = newCycleId;
+            saveData(); renderCyclesList(); renderDiary();
+        };
+
+        document.getElementById('closeCyclesModalBtn3').onclick = () => closeModal('cyclesModal');
+
+        // ============================================================
+        //  PROGRAMS CREATION
+        // ============================================================
+        let editingProgramId = null;
+        document.getElementById('createProgramBtn').onclick = () => openProgramModal();
+
+        function openProgramModal(program = null) {
+            const container = document.getElementById('programDaysContainer');
+            container.innerHTML = '';
+
+            if (program) {
+                editingProgramId = program.id;
+                document.getElementById('programNameInput').value = program.name;
+                program.days.forEach(d => addDayBlock(d.dayName, d.exercises));
             } else {
-                ['rmWeight', 'rmReps', 'rmResult', 'rmPercentTable', 'rmRepsTable'].forEach(id => {
-                    document.getElementById(id).value = '';
-                    document.getElementById(id).innerHTML = '';
-                });
+                editingProgramId = null;
+                document.getElementById('programNameInput').value = '';
+                addDayBlock('День 1', []);
+            }
+            openModal('programModal');
+        }
+
+        function addDayBlock(name = '', exercises = []) {
+            const container = document.getElementById('programDaysContainer');
+            const div = document.createElement('div');
+            div.className = 'day-block';
+
+            const exHtml = exercises.map(e => `
+                <div class="exercise-row">
+                    <input type="text" class="ex-input" value="${e}">
+                    <button class="btn btn-sm btn-outline remove-ex">✕</button>
+                </div>
+            `).join('');
+
+            div.innerHTML = `
+                <div style="display:flex;gap:6px;margin-bottom:8px;">
+                    <input type="text" class="day-name-inp" value="${name}" placeholder="Название дня" style="font-weight:700;">
+                    <button class="btn btn-sm btn-danger remove-day">🗑️</button>
+                </div>
+                <div class="ex-list">${exHtml}</div>
+                <button class="btn btn-sm btn-outline add-ex-btn" style="margin-top:6px;">+ Упражнение</button>
+            `;
+
+            container.appendChild(div);
+
+            div.querySelector('.remove-day').onclick = () => div.remove();
+            div.querySelector('.add-ex-btn').onclick = () => {
+                const exList = div.querySelector('.ex-list');
+                const row = document.createElement('div');
+                row.className = 'exercise-row';
+                row.innerHTML = `<input type="text" class="ex-input"><button class="btn btn-sm btn-outline remove-ex">✕</button>`;
+                exList.appendChild(row);
+                row.querySelector('.remove-ex').onclick = () => row.remove();
+            };
+            div.querySelectorAll('.remove-ex').forEach(b => b.onclick = (e) => e.target.closest('.exercise-row').remove());
+        }
+
+        document.getElementById('addDayBtn').onclick = () => addDayBlock('Новый день', []);
+
+        document.getElementById('saveProgramBtn').onclick = function() {
+            const name = document.getElementById('programNameInput').value.trim();
+            if (!name) {
+                showToast('⚠️ Укажите название программы!');
+                return;
+            }
+
+            const days = [];
+            document.querySelectorAll('#programDaysContainer .day-block').forEach(b => {
+                const dayName = b.querySelector('.day-name-inp').value.trim();
+                const exercises = [];
+                b.querySelectorAll('.ex-input').forEach(i => { if (i.value.trim()) exercises.push(i.value.trim()); });
+                if (dayName && exercises.length) days.push({ dayName, exercises });
+            });
+
+            if (!days.length) {
+                showToast('⚠️ Добавьте хотя бы один день с упражнениями!');
+                return;
+            }
+
+            if (editingProgramId) {
+                const p = data.programs.find(x => x.id === editingProgramId);
+                if (p) { p.name = name; p.days = days; }
+            } else {
+                data.programs.push({ id: genId(), name, days });
+            }
+
+            saveData();
+            renderPrograms();
+            closeModal('programModal');
+            showToast('✅ Программа успешно сохранена!');
+        };
+
+        window.editProgram = (id) => openProgramModal(data.programs.find(p => p.id === id));
+        window.deleteProgram = (id) => {
+            if (confirm('Удалить программу?')) {
+                data.programs = data.programs.filter(p => p.id !== id);
+                saveData();
+                renderPrograms();
+                showToast('Программа удалена');
+            }
+        };
+
+        // ============================================================
+        //  MEASUREMENTS & HISTORY MODAL
+        // ============================================================
+        function populateMetricsSelect() {
+            const options = data.config.metrics.map(m => `<option value="${m}">${m}</option>`).join('');
+            document.getElementById('measurementMetricSelect').innerHTML = options;
+            document.getElementById('measurementChartMetric').innerHTML = options;
+        }
+
+        document.getElementById('addMeasurementBtn').onclick = () => {
+            document.getElementById('measurementDateInput').value = new Date().toISOString().slice(0,10);
+            populateMetricsSelect();
+            openModal('measurementModal');
+        };
+
+        document.getElementById('saveMeasurementBtn').onclick = () => {
+            const date = document.getElementById('measurementDateInput').value;
+            const metric = document.getElementById('measurementMetricSelect').value;
+            const val = parseFloat(document.getElementById('measurementValueInput').value);
+
+            if (date && metric && !isNaN(val)) {
+                data.measurements.push({ id: genId(), date, metric, value: val });
+                saveData();
+                updateMeasurementChart();
+                closeModal('measurementModal');
+                showToast('Замер сохранён');
+            } else {
+                showToast('⚠️ Заполните корректно все поля!');
+            }
+        };
+
+        document.getElementById('historyMeasurementBtn').onclick = () => {
+            renderMeasurementHistory();
+            openModal('measurementHistoryModal');
+        };
+
+        function renderMeasurementHistory() {
+            const tbody = document.getElementById('measurementHistoryTableBody');
+            if (!data.measurements.length) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);">Записи отсутствуют</td></tr>';
+                return;
+            }
+
+            const sorted = [...data.measurements].sort((a, b) => b.date.localeCompare(a.date));
+            tbody.innerHTML = sorted.map((m) => `
+                <tr>
+                    <td>${formatDateSafe(m.date)}</td>
+                    <td><strong>${m.metric}</strong></td>
+                    <td>${m.value}</td>
+                    <td><button class="btn btn-sm btn-danger" onclick="deleteMeasurement(${m.id})">🗑️</button></td>
+                </tr>
+            `).join('');
+        }
+
+        window.deleteMeasurement = (id) => {
+            if (confirm('Удалить этот замер?')) {
+                data.measurements = data.measurements.filter(m => m.id !== id);
+                saveData();
+                renderMeasurementHistory();
+                updateMeasurementChart();
+            }
+        };
+
+        document.getElementById('closeMeasurementHistoryBtn2').onclick = () => closeModal('measurementHistoryModal');
+
+        document.getElementById('manageMetricsBtn').onclick = () => {
+            renderMetricsList();
+            openModal('metricsModal');
+        };
+
+        function renderMetricsList() {
+            document.getElementById('metricsList').innerHTML = data.config.metrics.map((m, i) => `
+                <span class="metric-tag">${m} <span class="del-metric" onclick="deleteMetric(${i})">✕</span></span>
+            `).join('');
+        }
+
+        window.deleteMetric = (idx) => {
+            data.config.metrics.splice(idx, 1);
+            saveData();
+            renderMetricsList();
+            populateMetricsSelect();
+        };
+
+        document.getElementById('addMetricBtn').onclick = () => {
+            const val = document.getElementById('newMetricInput').value.trim();
+            if (val && !data.config.metrics.includes(val)) {
+                data.config.metrics.push(val);
+                saveData();
+                renderMetricsList();
+                populateMetricsSelect();
+                document.getElementById('newMetricInput').value = '';
+            }
+        };
+
+        document.getElementById('closeMetricsModal2').onclick = () => closeModal('metricsModal');
+
+        // ============================================================
+        //  1RM CALCULATOR
+        // ============================================================
+        document.getElementById('rmExerciseSelect').addEventListener('change', function() {
+            const exName = this.value;
+            if (!exName) return;
+
+            let bestSet = { weight: 0, reps: 0, rm: 0 };
+            data.diary.forEach(entry => {
+                const ex = entry.exercises.find(e => e.exerciseName === exName);
+                if (ex) {
+                    ex.sets.forEach(s => {
+                        const rm = s.weight * (1 + 0.0333 * s.reps);
+                        if (rm > bestSet.rm) bestSet = { weight: s.weight, reps: s.reps, rm };
+                    });
+                }
+            });
+
+            if (bestSet.rm > 0) {
+                document.getElementById('rmWeight').value = bestSet.weight;
+                document.getElementById('rmReps').value = bestSet.reps;
+                document.getElementById('calcRmBtn').click();
             }
         });
 
-        document.getElementById('calcRmBtn').addEventListener('click', function() {
-            const weight = parseFloat(document.getElementById('rmWeight').value);
-            const reps = parseInt(document.getElementById('rmReps').value);
-            if (isNaN(weight) || weight <= 0 || isNaN(reps) || reps < 1) { alert('Введите корректные данные'); return; }
+        document.getElementById('calcRmBtn').onclick = () => {
+            const w = parseFloat(document.getElementById('rmWeight').value);
+            const r = parseInt(document.getElementById('rmReps').value);
+            if (isNaN(w) || isNaN(r) || w <= 0 || r <= 0) return;
 
-            const rm = weight * (1 + 0.0333 * reps);
-            document.getElementById('rmResult').textContent = `Ваш 1ПМ ≈ ${rm.toFixed(1)} кг`;
+            const rm = w * (1 + 0.0333 * r);
+            const resDiv = document.getElementById('rmResult');
+            resDiv.style.display = 'block';
+            resDiv.textContent = `1ПМ ≈ ${rm.toFixed(1)} кг`;
 
-            const percentages = [100, 95, 90, 85, 80, 75, 70, 65, 60, 55, 50];
-            let htmlPercent =
-                `<table class="rm-table"><thead><tr><th>% от 1ПМ</th><th>Вес (кг)</th><th>Повторений</th></tr></thead><tbody>`;
-            percentages.forEach(p => {
-                const lift = rm * (p / 100);
-                let aReps = Math.max(1, Math.round((rm / lift - 1) / 0.0333));
-                htmlPercent += `<tr><td>${p}%</td><td><strong>${lift.toFixed(1)} кг</strong></td><td>~ ${aReps}</td></tr>`;
+            document.getElementById('rmTabsBlock').style.display = 'flex';
+
+            let htmlP = `<table class="rm-table"><thead><tr><th>%</th><th>Вес</th></tr></thead><tbody>`;
+            [100, 95, 90, 85, 80, 75, 70, 65, 60].forEach(p => {
+                htmlP += `<tr><td>${p}%</td><td><strong>${(rm * p / 100).toFixed(1)} кг</strong></td></tr>`;
             });
-            document.getElementById('rmPercentTable').innerHTML = htmlPercent + '</tbody></table>';
+            document.getElementById('rmPercentTable').innerHTML = htmlP + '</tbody></table>';
 
-            const repsList = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
-            let htmlReps =
-                `<table class="rm-table"><thead><tr><th>Повторения</th><th>Вес (кг)</th><th>% от 1ПМ</th></tr></thead><tbody>`;
-            repsList.forEach(r => {
-                const lift = rm / (1 + 0.0333 * r);
-                htmlReps +=
-                    `<tr><td>${r}</td><td><strong>${lift.toFixed(1)} кг</strong></td><td>${((lift/rm)*100).toFixed(0)}%</td></tr>`;
+            let htmlR = `<table class="rm-table"><thead><tr><th>Повторы</th><th>Вес</th></tr></thead><tbody>`;
+            [1, 2, 3, 4, 5, 6, 8, 10, 12].forEach(rep => {
+                const weight = rm / (1 + 0.0333 * rep);
+                htmlR += `<tr><td>${rep}</td><td><strong>${weight.toFixed(1)} кг</strong></td></tr>`;
             });
-            document.getElementById('rmRepsTable').innerHTML = htmlReps + '</tbody></table>';
-            document.querySelector('.rm-tabs button[data-tab="percent"]').click();
-        });
+            document.getElementById('rmRepsTable').innerHTML = htmlR + '</tbody></table>';
+        };
 
-        document.querySelectorAll('.rm-tabs button').forEach(btn => {
-            btn.addEventListener('click', function() {
-                document.querySelectorAll('.rm-tabs button').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.rm-tabs button').forEach(b => {
+            b.onclick = function() {
+                document.querySelectorAll('.rm-tabs button').forEach(x => x.classList.remove('active'));
                 this.classList.add('active');
-                document.getElementById('rmPercentTable').style.display = this.dataset.tab === 'percent' ?
-                    'block' : 'none';
-                document.getElementById('rmRepsTable').style.display = this.dataset.tab === 'reps' ? 'block' :
-                    'none';
-            });
+                const tab = this.dataset.tab;
+                document.getElementById('rmPercentTable').style.display = tab === 'percent' ? 'block' : 'none';
+                document.getElementById('rmRepsTable').style.display = tab === 'reps' ? 'block' : 'none';
+            };
         });
 
         // ============================================================
-        //  DATA EXPORT / IMPORT
+        //  EXPORT / IMPORT & EXERCISE SELECT
         // ============================================================
-        document.getElementById('exportDataBtn').addEventListener('click', function() {
-            const json = JSON.stringify(data, null, 2);
-            const blob = new Blob([json], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
+        document.getElementById('exportDataBtn').onclick = () => {
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
             const a = document.createElement('a');
-            a.href = url;
-            a.download = `workout_data_${new Date().toISOString().slice(0,10)}.json`;
-            document.body.appendChild(a);
+            a.href = URL.createObjectURL(blob);
+            a.download = `workout_backup_${new Date().toISOString().slice(0,10)}.json`;
             a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-        });
+            showToast('Экспорт выполнен!');
+        };
 
-        document.getElementById('importDataBtn').addEventListener('click', function() {
-            document.getElementById('importFileInput').click();
-        });
-
-        document.getElementById('importFileInput').addEventListener('change', function(e) {
+        document.getElementById('importDataBtn').onclick = () => document.getElementById('importFileInput').click();
+        document.getElementById('importFileInput').onchange = (e) => {
             const file = e.target.files[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = function(ev) {
+            reader.onload = (ev) => {
                 try {
-                    const imported = JSON.parse(ev.target.result);
-                    if (typeof imported !== 'object' || !imported.programs || !imported.diary || !imported
-                        .measurements || !imported.config) {
-                        alert('Некорректный формат файла. Убедитесь, что это файл экспорта из этого приложения.');
-                        return;
-                    }
-                    if (!confirm('Импорт полностью заменит все текущие данные. Продолжить?')) return;
-                    data = imported;
+                    data = JSON.parse(ev.target.result);
                     saveData();
-                    renderPrograms();
-                    renderDiary();
-                    populateAllSelects();
-                    updateExerciseChart();
-                    updateMeasurementChart();
-                    if (document.getElementById('rmExerciseSelect').options.length > 0) {
-                        document.getElementById('rmExerciseSelect').dispatchEvent(new Event('change'));
-                    }
-                    alert('Данные успешно импортированы!');
-                } catch (err) {
-                    alert('Ошибка чтения файла: ' + err.message);
-                }
+                    location.reload();
+                } catch(err) { showToast('Ошибка структуры файла'); }
             };
             reader.readAsText(file);
-            this.value = '';
-        });
+        };
+
+        function populateExerciseSelect() {
+            const exSet = new Set();
+            data.diary.forEach(e => e.exercises.forEach(x => exSet.add(x.exerciseName)));
+            data.programs.forEach(p => p.days.forEach(d => d.exercises.forEach(ex => exSet.add(ex))));
+
+            const opts = Array.from(exSet).map(x => `<option value="${x}">${x}</option>`).join('');
+            document.getElementById('exerciseSelect').innerHTML = opts;
+            document.getElementById('rmExerciseSelect').innerHTML = '<option value="">Выберите упражнение...</option>' + opts;
+        }
+
+        function populateFilterOptions() {
+            const select = document.getElementById('cycleFilter');
+            const current = select.value || 'all';
+            select.innerHTML = '<option value="all">Все</option>' + data.config.weekTypes.map(t => `<option value="${t}">${t}</option>`).join('');
+            select.value = current;
+
+            const wSelect = document.getElementById('weekTypeFilter');
+            if (wSelect) {
+                const wCurrent = wSelect.value || 'all';
+                wSelect.innerHTML = '<option value="all">Все</option>' + data.config.weekTypes.map(t => `<option value="${t}">${t}</option>`).join('');
+                wSelect.value = wCurrent;
+            }
+        }
+
+        function populateFavoriteSelect() {
+            const select = document.getElementById('favoriteProgramSelect');
+            select.innerHTML = '<option value="">Нет</option>' + data.programs.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+        }
 
         // ============================================================
         //  NAVIGATION
         // ============================================================
-        document.querySelectorAll('nav button').forEach(btn => {
-            btn.addEventListener('click', function() {
-                document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('nav button[data-page]').forEach(b => {
+            b.onclick = function() {
+                document.querySelectorAll('nav button').forEach(x => x.classList.remove('active'));
                 this.classList.add('active');
                 const page = this.dataset.page;
+
                 document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
                 document.getElementById(`page-${page}`).classList.add('active');
 
@@ -2933,31 +2315,41 @@
                     populateExerciseSelect();
                     updateExerciseChart();
                     updateMeasurementChart();
-                    if (document.getElementById('rmExerciseSelect').options.length > 0) document.getElementById(
-                        'rmExerciseSelect').dispatchEvent(new Event('change'));
+                } else if (page === 'diary') {
+                    renderDiary();
+                } else if (page === 'programs') {
+                    renderPrograms();
                 }
-                if (page === 'diary') { renderDiary();
-                    populateFilterOptions(); }
-                if (page === 'programs') renderPrograms();
-            });
+            };
         });
+
+        document.getElementById('cycleFilter').addEventListener('change', () => renderDiary());
+        document.getElementById('clearFilterBtn').onclick = () => {
+            document.getElementById('cycleFilter').value = 'all';
+            renderDiary();
+        };
+
+        // ============================================================
+        //  PWA OFFLINE SUPPORT (SERVICE WORKER INLINE)
+        // ============================================================
+        if ('serviceWorker' in navigator) {
+            const swCode = `
+                self.addEventListener('install', e => e.waitUntil(self.skipWaiting()));
+                self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+                self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));
+            `;
+            const blob = new Blob([swCode], { type: 'application/javascript' });
+            navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+        }
 
         // ============================================================
         //  INIT
         // ============================================================
-        document.getElementById('createProgramBtn').addEventListener('click', () => openProgramModal(null));
-
         loadData();
         renderPrograms();
         renderDiary();
-        populateAllSelects();
-
-        setTimeout(() => {
-            updateExerciseChart();
-            updateMeasurementChart();
-            if (document.getElementById('rmExerciseSelect').options.length > 0) document.getElementById(
-                'rmExerciseSelect').dispatchEvent(new Event('change'));
-        }, 150);
+        populateMetricsSelect();
+        populateFavoriteSelect();
     </script>
 </body>
 </html>
