@@ -63,7 +63,7 @@
             background: var(--bg-color);
             color: var(--text-main);
             padding: 12px;
-            padding-bottom: 90px;
+            padding-bottom: 150px; /* Увеличен отступ снизу */
             line-height: 1.5;
             min-height: 100vh;
             transition: background 0.3s, color 0.3s;
@@ -531,12 +531,22 @@
             gap: 10px;
             transition: var(--transition);
         }
+        
+        .rest-timer-widget.collapsed {
+            border-radius: 100px;
+        }
+        
+        .rest-timer-widget.collapsed .timer-quick-btns,
+        .rest-timer-widget.collapsed #timerResetBtn {
+            display: none !important;
+        }
 
         .timer-display {
             font-size: 1.2rem;
             font-weight: 800;
             color: var(--primary);
             min-width: 50px;
+            text-align: center;
         }
 
         .timer-quick-btns { display: flex; gap: 4px; }
@@ -745,7 +755,7 @@
 
         /* ===== RESPONSIVE ===== */
         @media (max-width: 640px) {
-            body { padding: 10px 10px 90px 10px; }
+            body { padding: 10px 10px 150px 10px; }
             nav {
                 position: fixed;
                 top: auto;
@@ -820,10 +830,19 @@
                     <div>
                         <label>Показатель</label>
                         <select id="metricSelect">
-                            <option value="weightAndReps" selected>Вес + Повторения (лучший подход)</option>
+                            <option value="weightAndReps" selected>Вес + Повторения</option>
                             <option value="maxWeight">Макс. вес</option>
                             <option value="totalVolume">Общий объём</option>
                             <option value="estimated1RM">1ПМ (оценка)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Период</label>
+                        <select id="exerciseDateFilter">
+                            <option value="all">За всё время</option>
+                            <option value="week">За неделю</option>
+                            <option value="month">За месяц</option>
+                            <option value="year">За год</option>
                         </select>
                     </div>
                     <div>
@@ -853,6 +872,15 @@
                         <label>Показатель</label>
                         <select id="measurementChartMetric"></select>
                     </div>
+                    <div>
+                        <label>Период</label>
+                        <select id="measurementDateFilter">
+                            <option value="all">За всё время</option>
+                            <option value="week">За неделю</option>
+                            <option value="month">За месяц</option>
+                            <option value="year">За год</option>
+                        </select>
+                    </div>
                 </div>
 
                 <div class="chart-container">
@@ -860,6 +888,7 @@
                 </div>
             </div>
 
+            <!-- Обновлённый Калькулятор 1ПМ -->
             <div class="card">
                 <h3 style="margin-bottom:12px;font-size:1.05rem;">Калькулятор 1ПМ</h3>
                 <div class="stats-controls">
@@ -899,16 +928,18 @@
 
         <!-- REST TIMER WIDGET -->
         <div class="rest-timer-widget" id="restTimerWidget">
+            <button class="btn btn-sm btn-outline" id="timerToggleBtn" style="padding:4px 8px; border-radius:50px;">➖</button>
             <div class="timer-display" id="timerDisplay">00:00</div>
             <div class="timer-quick-btns">
                 <button class="btn btn-sm btn-outline" onclick="addTimerSeconds(30)">+30s</button>
                 <button class="btn btn-sm btn-outline" onclick="addTimerSeconds(60)">+60s</button>
                 <button class="btn btn-sm btn-outline" onclick="addTimerSeconds(90)">+90s</button>
             </div>
-            <button class="btn btn-sm btn-danger" id="timerResetBtn" style="display:none;" onclick="resetTimer()">✕</button>
+            <button class="btn btn-sm btn-danger" id="timerResetBtn" style="display:none; border-radius:50px;" onclick="resetTimer()">✕</button>
         </div>
 
         <!-- MODALS -->
+        <!-- ПРОГРАММЫ -->
         <div class="modal" id="programModal">
             <div class="modal-content">
                 <button class="modal-close-btn" id="closeProgramModalBtn">✕</button>
@@ -924,6 +955,7 @@
             </div>
         </div>
 
+        <!-- ЗАПИСЬ ТРЕНИРОВКИ -->
         <div class="modal" id="diaryModal">
             <div class="modal-content">
                 <button class="modal-close-btn" id="closeDiaryModalBtn">✕</button>
@@ -939,7 +971,6 @@
                 <select id="diaryDaySelect"></select>
                 <div id="diaryExercisesContainer" style="margin-top:12px;"></div>
                 
-                <!-- ЗАМЕТКИ И RPE -->
                 <div style="margin-top:16px; border-top:1px solid var(--border-color); padding-top:10px;">
                     <label>RPE / Усталость (1-10)</label>
                     <select id="diaryRpeSelect">
@@ -955,7 +986,6 @@
                         <option value="9">9 - Очень тяжело (1 в запасе)</option>
                         <option value="10">10 - Предел / Отказ</option>
                     </select>
-
                     <label>Заметка к тренировке</label>
                     <input type="text" id="diaryNoteInput" placeholder="Например: Болело плечо, отличный памп..." />
                 </div>
@@ -967,6 +997,7 @@
             </div>
         </div>
 
+        <!-- НАСТРОЙКИ -->
         <div class="modal" id="configModal">
             <div class="modal-content">
                 <button class="modal-close-btn" id="closeConfigModalBtn">✕</button>
@@ -982,6 +1013,7 @@
             </div>
         </div>
 
+        <!-- ЦИКЛЫ -->
         <div class="modal" id="cyclesModal">
             <div class="modal-content">
                 <button class="modal-close-btn" id="closeCyclesModalBtn2">✕</button>
@@ -994,6 +1026,7 @@
             </div>
         </div>
 
+        <!-- ЗАМЕРЫ -->
         <div class="modal" id="measurementModal">
             <div class="modal-content">
                 <button class="modal-close-btn" id="closeMeasurementModalBtn">✕</button>
@@ -1011,6 +1044,7 @@
             </div>
         </div>
 
+        <!-- ИСТОРИЯ ЗАМЕРОВ -->
         <div class="modal" id="measurementHistoryModal">
             <div class="modal-content">
                 <button class="modal-close-btn" id="closeMeasurementHistoryModalBtn">✕</button>
@@ -1034,6 +1068,7 @@
             </div>
         </div>
 
+        <!-- МЕТРИКИ -->
         <div class="modal" id="metricsModal">
             <div class="modal-content">
                 <button class="modal-close-btn" id="closeMetricsModalBtn">✕</button>
@@ -1055,17 +1090,13 @@
         // ============================================================
         //  HELPERS & TOASTS
         // ============================================================
-        function genId() {
-            return Math.floor(Date.now() + Math.random() * 100000);
-        }
-
+        function genId() { return Math.floor(Date.now() + Math.random() * 100000); }
         function formatDateSafe(dateStr) {
             if (!dateStr) return '';
             const parts = dateStr.split('-');
             if (parts.length === 3) return `${parts[2]}.${parts[1]}.${parts[0]}`;
             return dateStr;
         }
-
         function showToast(msg) {
             const container = document.getElementById('toastContainer');
             const toast = document.createElement('div');
@@ -1073,6 +1104,21 @@
             toast.textContent = msg;
             container.appendChild(toast);
             setTimeout(() => toast.remove(), 2500);
+        }
+        function filterByDateRange(entries, filterType, dateField = 'date') {
+            if (filterType === 'all') return entries;
+            const now = new Date();
+            let limit = new Date();
+            if (filterType === 'week') limit.setDate(now.getDate() - 7);
+            if (filterType === 'month') limit.setMonth(now.getMonth() - 1);
+            if (filterType === 'year') limit.setFullYear(now.getFullYear() - 1);
+            return entries.filter(e => new Date(e[dateField]) >= limit);
+        }
+        
+        // Карта процентов для калькулятора (StrengthLevel / Lombardi Base)
+        const repsDataMap = { 1:100, 2:97, 3:94, 4:92, 5:89, 6:86, 7:83, 8:81, 9:78, 10:75, 11:73, 12:71 };
+        function calc1RM(w, r) {
+            return repsDataMap[r] ? (w / (repsDataMap[r] / 100)) : (w * (1 + 0.0333 * r));
         }
 
         // ============================================================
@@ -1083,7 +1129,6 @@
             document.body.classList.add('dark-theme');
             themeBtn.textContent = '☀️';
         }
-
         themeBtn.onclick = () => {
             document.body.classList.toggle('dark-theme');
             const isDark = document.body.classList.contains('dark-theme');
@@ -1095,17 +1140,9 @@
         //  DATA STATE
         // ============================================================
         let data = {
-            programs: [],
-            diary: [],
-            measurements: [],
-            config: {
-                weekTypes: ['объёмная', 'силовая', 'разгрузочная'],
-                metrics: ['вес тела', 'бицепс', 'талия', 'грудь'],
-                favoriteProgramId: null,
-                cycles: []
-            }
+            programs: [], diary: [], measurements: [],
+            config: { weekTypes: ['объёмная', 'силовая', 'разгрузочная'], metrics: ['вес тела', 'бицепс', 'талия', 'грудь'], favoriteProgramId: null, cycles: [] }
         };
-
         let editingDiaryId = null;
         let currentCycleTab = null;
 
@@ -1120,189 +1157,107 @@
                     if (!data.config.metrics) data.config.metrics = ['вес тела', 'бицепс', 'талия', 'грудь'];
                     if (!data.config.cycles) data.config.cycles = [];
                     if (!data.measurements) data.measurements = [];
-
                     data.measurements.forEach(m => { if (!m.id) m.id = genId(); });
                 } catch (e) { console.warn('Ошибка загрузки данных'); }
             }
-
             if (!data.programs.length) {
                 data.programs = [{
-                    id: 1,
-                    name: 'Базовая программа',
-                    days: [
-                        { dayName: 'День A (Низ)', exercises: ['Приседания', 'Выпады'] },
-                        { dayName: 'День B (Верх)', exercises: ['Жим лёжа', 'Тяга блока'] }
-                    ]
+                    id: 1, name: 'Базовая программа',
+                    days: [ { dayName: 'День A (Низ)', exercises: ['Приседания', 'Выпады'] }, { dayName: 'День B (Верх)', exercises: ['Жим лёжа', 'Тяга блока'] } ]
                 }];
             }
-
             if (!data.config.cycles.length) {
-                data.config.cycles.push({
-                    id: 1,
-                    name: 'Цикл 1',
-                    weeks: [{ id: 1, name: 'Неделя 1', type: data.config.weekTypes[0] }]
-                });
+                data.config.cycles.push({ id: 1, name: 'Цикл 1', weeks: [{ id: 1, name: 'Неделя 1', type: data.config.weekTypes[0] }] });
             }
-
-            if (data.config.cycles.length > 0) {
-                currentCycleTab = data.config.cycles[data.config.cycles.length - 1].id;
-            }
-
+            if (data.config.cycles.length > 0) currentCycleTab = data.config.cycles[data.config.cycles.length - 1].id;
             autoDistributeWorkouts();
             saveData();
         }
-
-        function saveData() {
-            localStorage.setItem('workoutData', JSON.stringify(data));
-        }
+        function saveData() { localStorage.setItem('workoutData', JSON.stringify(data)); }
 
         // ============================================================
         //  AUTOMATIC DISTRIBUTION
         // ============================================================
         function autoDistributeWorkouts() {
             if (!data.diary.length) return;
-
             data.diary.sort((a, b) => a.date.localeCompare(b.date));
-
             if (!data.config.cycles || !data.config.cycles.length) {
-                data.config.cycles = [{
-                    id: 1,
-                    name: 'Цикл 1',
-                    weeks: [{ id: 1, name: 'Неделя 1', type: data.config.weekTypes[0] }]
-                }];
+                data.config.cycles = [{ id: 1, name: 'Цикл 1', weeks: [{ id: 1, name: 'Неделя 1', type: data.config.weekTypes[0] }] }];
             }
-
-            let currentCycleIndex = 0;
-            let currentWeekIndex = 0;
-            let countInWeek = 0;
-
+            let currentCycleIndex = 0, currentWeekIndex = 0, countInWeek = 0;
             data.diary.forEach((entry) => {
                 let activeCycle = data.config.cycles[currentCycleIndex];
-
                 if (countInWeek >= 3) {
-                    countInWeek = 0;
-                    currentWeekIndex++;
-
+                    countInWeek = 0; currentWeekIndex++;
                     if (activeCycle && currentWeekIndex >= activeCycle.weeks.length) {
                         if (currentCycleIndex + 1 < data.config.cycles.length) {
-                            currentCycleIndex++;
-                            currentWeekIndex = 0;
-                            activeCycle = data.config.cycles[currentCycleIndex];
+                            currentCycleIndex++; currentWeekIndex = 0; activeCycle = data.config.cycles[currentCycleIndex];
                         } else {
                             const weekNumber = activeCycle.weeks.length + 1;
                             const typeIndex = (weekNumber - 1) % data.config.weekTypes.length;
-                            activeCycle.weeks.push({
-                                id: genId(),
-                                name: `Неделя ${weekNumber}`,
-                                type: data.config.weekTypes[typeIndex]
-                            });
+                            activeCycle.weeks.push({ id: genId(), name: `Неделя ${weekNumber}`, type: data.config.weekTypes[typeIndex] });
                         }
                     }
                 }
-
-                if (!activeCycle) {
-                    currentCycleIndex = data.config.cycles.length - 1;
-                    activeCycle = data.config.cycles[currentCycleIndex];
-                }
-
+                if (!activeCycle) { currentCycleIndex = data.config.cycles.length - 1; activeCycle = data.config.cycles[currentCycleIndex]; }
                 if (!activeCycle.weeks[currentWeekIndex]) {
                     const weekNumber = activeCycle.weeks.length + 1;
                     const typeIndex = (weekNumber - 1) % data.config.weekTypes.length;
-                    activeCycle.weeks.push({
-                        id: genId(),
-                        name: `Неделя ${weekNumber}`,
-                        type: data.config.weekTypes[typeIndex]
-                    });
+                    activeCycle.weeks.push({ id: genId(), name: `Неделя ${weekNumber}`, type: data.config.weekTypes[typeIndex] });
                 }
-
-                entry.cycleId = activeCycle.id;
-                entry.weekId = activeCycle.weeks[currentWeekIndex].id;
-                countInWeek++;
+                entry.cycleId = activeCycle.id; entry.weekId = activeCycle.weeks[currentWeekIndex].id; countInWeek++;
             });
         }
 
         function getCycleInfo(entry) {
             let cycle = data.config.cycles.find(c => c.id === entry.cycleId);
             if (!cycle && data.config.cycles.length) cycle = data.config.cycles[0];
-
             if (cycle) {
                 let weekIndex = cycle.weeks.findIndex(w => w.id === entry.weekId);
                 if (weekIndex === -1 && cycle.weeks.length) weekIndex = 0;
-
                 if (weekIndex !== -1) {
                     const week = cycle.weeks[weekIndex];
-                    return { 
-                        cycle: cycle.id, 
-                        cycleName: cycle.name, 
-                        weekNumber: weekIndex + 1, 
-                        weekId: week.id,
-                        weekType: week.type, 
-                        weekName: week.name 
-                    };
+                    return { cycle: cycle.id, cycleName: cycle.name, weekNumber: weekIndex + 1, weekId: week.id, weekType: week.type, weekName: week.name };
                 }
             }
             return { cycle: 1, cycleName: 'Цикл 1', weekNumber: 1, weekId: 1, weekType: data.config.weekTypes[0], weekName: 'Неделя 1' };
         }
 
         // ============================================================
-        //  PR (PERSONAL RECORD) CALCULATOR
+        //  PR & PREVIOUS WORKOUTS
         // ============================================================
         function calculatePRs() {
             const prMap = new Set();
             const exerciseRecords = {};
-
             const sortedEntries = [...data.diary].sort((a, b) => a.date.localeCompare(b.date));
-
             sortedEntries.forEach(entry => {
                 entry.exercises.forEach(ex => {
                     if (!ex.sets || !ex.sets.length) return;
-
                     const exName = ex.exerciseName;
-                    if (!exerciseRecords[exName]) {
-                        exerciseRecords[exName] = { maxWeight: 0, max1RM: 0, count: 0 };
-                    }
-
-                    let dayMaxWeight = 0;
-                    let dayMax1RM = 0;
-
+                    if (!exerciseRecords[exName]) exerciseRecords[exName] = { maxWeight: 0, max1RM: 0, count: 0 };
+                    let dayMaxWeight = 0, dayMax1RM = 0;
                     ex.sets.forEach(s => {
-                        const w = Number(s.weight) || 0;
-                        const r = Number(s.reps) || 0;
+                        const w = Number(s.weight) || 0; const r = Number(s.reps) || 0;
                         if (w > dayMaxWeight) dayMaxWeight = w;
-                        const est1RM = w * (1 + 0.0333 * r);
+                        const est1RM = calc1RM(w, r);
                         if (est1RM > dayMax1RM) dayMax1RM = est1RM;
                     });
-
                     const rec = exerciseRecords[exName];
                     let isPR = false;
-
                     if (rec.count > 0) {
-                        if (dayMaxWeight > rec.maxWeight || dayMax1RM > rec.max1RM + 0.05) {
-                            isPR = true;
-                        }
+                        if (dayMaxWeight > rec.maxWeight || dayMax1RM > rec.max1RM + 0.05) isPR = true;
                     }
-
                     if (dayMaxWeight > rec.maxWeight) rec.maxWeight = dayMaxWeight;
                     if (dayMax1RM > rec.max1RM) rec.max1RM = dayMax1RM;
                     rec.count++;
-
-                    if (isPR) {
-                        prMap.add(`${entry.id}_${exName}`);
-                    }
+                    if (isPR) prMap.add(`${entry.id}_${exName}`);
                 });
             });
-
             return prMap;
         }
 
-        // ============================================================
-        //  PREVIOUS WORKOUT SETS FETCH
-        // ============================================================
         function getPreviousExerciseSets(exName) {
-            const pastEntries = data.diary
-                .filter(d => d.exercises && d.exercises.some(e => e.exerciseName === exName))
-                .sort((a, b) => b.date.localeCompare(a.date));
-
+            const pastEntries = data.diary.filter(d => d.exercises && d.exercises.some(e => e.exerciseName === exName)).sort((a, b) => b.date.localeCompare(a.date));
             if (!pastEntries.length) return [];
             const ex = pastEntries[0].exercises.find(e => e.exerciseName === exName);
             return ex ? ex.sets : [];
@@ -1313,15 +1268,11 @@
         // ============================================================
         function renderPrograms() {
             const container = document.getElementById('programsContainer');
-            if (!data.programs.length) {
-                container.innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:20px;">Программ нет</p>';
-                return;
-            }
+            if (!data.programs.length) { container.innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:20px;">Программ нет</p>'; return; }
             container.innerHTML = data.programs.map(p => {
                 const isFavorite = (data.config.favoriteProgramId === p.id);
                 const daysHtml = p.days.map(d => `<li><strong>${d.dayName}:</strong> ${d.exercises.join(', ')}</li>`).join('');
-                return `
-                    <div class="program-item">
+                return `<div class="program-item">
                         <h3>${p.name} ${isFavorite ? '⭐' : ''}</h3>
                         <ul class="days-list">${daysHtml}</ul>
                         <div class="actions">
@@ -1329,241 +1280,115 @@
                             <button class="btn btn-sm btn-warning" onclick="editProgram(${p.id})">✏️</button>
                             <button class="btn btn-sm btn-danger" onclick="deleteProgram(${p.id})">🗑️</button>
                         </div>
-                    </div>
-                `;
+                    </div>`;
             }).join('');
         }
-
-        window.toggleFavorite = function(id) {
-            data.config.favoriteProgramId = (data.config.favoriteProgramId === id) ? null : id;
-            saveData();
-            renderPrograms();
-            populateFavoriteSelect();
-        };
+        window.toggleFavorite = function(id) { data.config.favoriteProgramId = (data.config.favoriteProgramId === id) ? null : id; saveData(); renderPrograms(); populateFavoriteSelect(); };
 
         function renderDiary() {
-            autoDistributeWorkouts();
-            saveData();
-
+            autoDistributeWorkouts(); saveData();
             const container = document.getElementById('diaryContainer');
             populateFilterOptions();
             const filter = document.getElementById('cycleFilter').value;
-
             let filtered = [...data.diary];
-            if (filter !== 'all') {
-                filtered = filtered.filter(entry => getCycleInfo(entry).weekType === filter);
-            }
-
+            if (filter !== 'all') filtered = filtered.filter(entry => getCycleInfo(entry).weekType === filter);
             if (!currentCycleTab || !data.config.cycles.some(c => c.id === currentCycleTab)) {
-                if (data.config.cycles.length > 0) {
-                    currentCycleTab = data.config.cycles[data.config.cycles.length - 1].id;
-                }
+                if (data.config.cycles.length > 0) currentCycleTab = data.config.cycles[data.config.cycles.length - 1].id;
             }
-
-            if (!filtered.length) {
-                container.innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:32px;">Записей не найдено.</p>';
-                renderCycleTabs();
-                return;
-            }
+            if (!filtered.length) { container.innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:32px;">Записей не найдено.</p>'; renderCycleTabs(); return; }
 
             const prSet = calculatePRs();
-
             let cyclesMap = {};
             filtered.forEach(entry => {
                 const info = getCycleInfo(entry);
-                const cKey = info.cycle;
-                const cName = info.cycleName;
-                const wKey = info.weekId;
-                const wName = info.weekName;
-                const wNum = info.weekNumber;
-
-                if (!cyclesMap[cKey]) cyclesMap[cKey] = { id: cKey, name: cName, weeks: {} };
-                if (!cyclesMap[cKey].weeks[wKey]) cyclesMap[cKey].weeks[wKey] = { id: wKey, name: wName, num: wNum, type: info.weekType, entries: [] };
-                cyclesMap[cKey].weeks[wKey].entries.push(entry);
+                if (!cyclesMap[info.cycle]) cyclesMap[info.cycle] = { id: info.cycle, name: info.cycleName, weeks: {} };
+                if (!cyclesMap[info.cycle].weeks[info.weekId]) cyclesMap[info.cycle].weeks[info.weekId] = { id: info.weekId, name: info.weekName, num: info.weekNumber, type: info.weekType, entries: [] };
+                cyclesMap[info.cycle].weeks[info.weekId].entries.push(entry);
             });
 
             let html = '';
             if (currentCycleTab && cyclesMap[currentCycleTab]) {
                 const cycleGroup = cyclesMap[currentCycleTab];
                 const sortedWeeks = Object.values(cycleGroup.weeks).sort((a, b) => b.num - a.num);
-
-                html += `<div class="diary-cycle-container">
-                    <div class="diary-cycle-header">🔄 ${cycleGroup.name}</div>`;
-
+                html += `<div class="diary-cycle-container"><div class="diary-cycle-header">🔄 ${cycleGroup.name}</div>`;
                 sortedWeeks.forEach(weekGroup => {
                     const sortedEntries = [...weekGroup.entries].sort((a, b) => b.date.localeCompare(a.date));
-
-                    html += `<div class="diary-week-container">
-                        <div class="diary-week-header">
-                            <span>📅 ${weekGroup.name} <span class="cycle-badge">${weekGroup.type || ''}</span></span>
-                            <span style="color:var(--text-muted);font-size:0.8rem;">${sortedEntries.length} / 3 трен.</span>
-                        </div>`;
-
+                    html += `<div class="diary-week-container"><div class="diary-week-header"><span>📅 ${weekGroup.name} <span class="cycle-badge">${weekGroup.type || ''}</span></span><span style="color:var(--text-muted);font-size:0.8rem;">${sortedEntries.length} / 3 трен.</span></div>`;
                     sortedEntries.forEach(entry => {
                         const program = data.programs.find(p => p.id === entry.programId);
                         const dayName = (program && program.days[entry.dayIndex]) ? program.days[entry.dayIndex].dayName : 'День';
-
                         let dayTotalVolume = 0;
-
                         const exercisesHtml = entry.exercises.map(ex => {
                             const isPR = prSet.has(`${entry.id}_${ex.exerciseName}`);
                             const prBadgeHtml = isPR ? `<span class="pr-badge">🏆 Рекорд</span>` : '';
-
                             const setsHtml = ex.sets.map((s, i) => {
                                 dayTotalVolume += (s.weight * s.reps);
-                                return `<span class="set-badge">
-                                    <span class="set-index">${i+1}</span>
-                                    <strong>${s.weight}</strong><span style="font-size:0.7rem;color:var(--text-muted);">кг</span>
-                                    <span class="set-x">×</span>
-                                    <strong>${s.reps}</strong>
-                                 </span>`;
+                                return `<span class="set-badge"><span class="set-index">${i+1}</span><strong>${s.weight}</strong><span style="font-size:0.7rem;color:var(--text-muted);">кг</span><span class="set-x">×</span><strong>${s.reps}</strong></span>`;
                             }).join('');
-
-                            return `<div class="exercise-item">
-                                <strong class="ex-title">${ex.exerciseName} ${prBadgeHtml}</strong> 
-                                <div>${setsHtml}</div>
-                            </div>`;
+                            return `<div class="exercise-item"><strong class="ex-title">${ex.exerciseName} ${prBadgeHtml}</strong> <div>${setsHtml}</div></div>`;
                         }).join('');
-
-                        const formattedDate = formatDateSafe(entry.date);
-
-                        html += `
-                            <div class="diary-entry">
-                                <div style="margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-                                    <div>
-                                        <span class="date">${formattedDate}</span> 
-                                        <span class="day-name" style="margin-left:6px;">${dayName}</span>
-                                    </div>
-                                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                                        ${entry.rpe ? `<span class="volume-tag" style="background:#fef3c7;color:#d97706;">⚡ RPE ${entry.rpe}/10</span>` : ''}
-                                        <span class="volume-tag">🏋️ ${dayTotalVolume} кг</span>
-                                    </div>
-                                </div>
-                                <div class="exercises">${exercisesHtml}</div>
-                                ${entry.note ? `<div class="diary-note">💬 ${entry.note}</div>` : ''}
-                                <div style="margin-top:10px;display:flex;gap:6px;justify-content:flex-end;">
-                                    <button class="btn btn-sm btn-outline" onclick="editDiaryEntry(${entry.id})">✏️ Ред.</button>
-                                    <button class="btn btn-sm btn-danger" onclick="deleteDiaryEntry(${entry.id})">🗑️</button>
-                                </div>
-                            </div>
-                        `;
+                        html += `<div class="diary-entry"><div style="margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;"><div><span class="date">${formatDateSafe(entry.date)}</span> <span class="day-name" style="margin-left:6px;">${dayName}</span></div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${entry.rpe ? `<span class="volume-tag" style="background:#fef3c7;color:#d97706;">⚡ RPE ${entry.rpe}/10</span>` : ''}<span class="volume-tag">🏋️ ${dayTotalVolume} кг</span></div></div><div class="exercises">${exercisesHtml}</div>${entry.note ? `<div class="diary-note">💬 ${entry.note}</div>` : ''}<div style="margin-top:10px;display:flex;gap:6px;justify-content:flex-end;"><button class="btn btn-sm btn-outline" onclick="editDiaryEntry(${entry.id})">✏️ Ред.</button><button class="btn btn-sm btn-danger" onclick="deleteDiaryEntry(${entry.id})">🗑️</button></div></div>`;
                     });
-
                     html += `</div>`;
                 });
-
                 html += `</div>`;
-            } else {
-                html = '<p style="text-align:center;color:var(--text-muted);padding:32px;">В этом цикле пока нет тренировок.</p>';
-            }
-
-            container.innerHTML = html;
-            renderCycleTabs();
-
+            } else { html = '<p style="text-align:center;color:var(--text-muted);padding:32px;">В этом цикле пока нет тренировок.</p>'; }
+            container.innerHTML = html; renderCycleTabs();
             document.getElementById('configInfo').innerHTML = `Автораспределение: <strong>по 3 тренировки в неделю</strong> | Порядок: ${data.config.weekTypes.join(' → ')}`;
         }
 
         function renderCycleTabs() {
             const container = document.getElementById('cycleTabsContainer');
             const cycleIds = data.config.cycles.map(c => c.id);
-
-            if (!cycleIds.length) {
-                container.innerHTML = '';
-                return;
-            }
-
-            if (!currentCycleTab || !cycleIds.includes(currentCycleTab)) {
-                currentCycleTab = cycleIds[cycleIds.length - 1];
-            }
-
-            container.innerHTML = data.config.cycles.map(c => `
-                <button class="${c.id === currentCycleTab ? 'active' : ''}" data-cycle="${c.id}">${c.name}</button>
-            `).join('');
-
-            container.querySelectorAll('button').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    currentCycleTab = Number(this.dataset.cycle);
-                    renderDiary();
-                });
-            });
+            if (!cycleIds.length) { container.innerHTML = ''; return; }
+            if (!currentCycleTab || !cycleIds.includes(currentCycleTab)) currentCycleTab = cycleIds[cycleIds.length - 1];
+            container.innerHTML = data.config.cycles.map(c => `<button class="${c.id === currentCycleTab ? 'active' : ''}" data-cycle="${c.id}">${c.name}</button>`).join('');
+            container.querySelectorAll('button').forEach(btn => { btn.addEventListener('click', function() { currentCycleTab = Number(this.dataset.cycle); renderDiary(); }); });
         }
 
         // ============================================================
-        //  MODAL SYSTEM
+        //  MODAL SYSTEM & DIARY
         // ============================================================
         function closeModal(id) { document.getElementById(id).classList.remove('show'); }
         function openModal(id) { document.getElementById(id).classList.add('show'); }
-
         document.querySelectorAll('.modal-close-btn, .modal .btn-outline').forEach(b => {
-            b.addEventListener('click', (e) => {
-                const modal = e.target.closest('.modal');
-                if (modal) closeModal(modal.id);
-            });
+            b.addEventListener('click', (e) => { const modal = e.target.closest('.modal'); if (modal) closeModal(modal.id); });
         });
 
-        // ============================================================
-        //  DIARY LOGIC & COPY PREVIOUS WORKOUT
-        // ============================================================
         function openDiaryModal(entryId = null) {
             populateDiaryProgramSelect();
             const programSelect = document.getElementById('diaryProgramSelect');
             const daySelect = document.getElementById('diaryDaySelect');
-
-            programSelect.onchange = function() {
-                loadDiaryDays(Number(this.value));
-                loadDiaryExercises();
-            };
+            programSelect.onchange = function() { loadDiaryDays(Number(this.value)); loadDiaryExercises(); };
             daySelect.onchange = () => loadDiaryExercises();
-
             if (entryId) {
-                editingDiaryId = entryId;
-                const entry = data.diary.find(d => d.id === entryId);
-                document.getElementById('diaryDateInput').value = entry.date;
-                programSelect.value = entry.programId;
-                document.getElementById('diaryNoteInput').value = entry.note || '';
-                document.getElementById('diaryRpeSelect').value = entry.rpe || '';
-                loadDiaryDays(entry.programId, entry.dayIndex);
-                loadDiaryExercises(entry.exercises);
+                editingDiaryId = entryId; const entry = data.diary.find(d => d.id === entryId);
+                document.getElementById('diaryDateInput').value = entry.date; programSelect.value = entry.programId;
+                document.getElementById('diaryNoteInput').value = entry.note || ''; document.getElementById('diaryRpeSelect').value = entry.rpe || '';
+                loadDiaryDays(entry.programId, entry.dayIndex); loadDiaryExercises(entry.exercises);
             } else {
-                editingDiaryId = null;
-                document.getElementById('diaryDateInput').value = new Date().toISOString().slice(0, 10);
-                document.getElementById('diaryNoteInput').value = '';
-                document.getElementById('diaryRpeSelect').value = '';
+                editingDiaryId = null; document.getElementById('diaryDateInput').value = new Date().toISOString().slice(0, 10);
+                document.getElementById('diaryNoteInput').value = ''; document.getElementById('diaryRpeSelect').value = '';
                 if (data.config.favoriteProgramId) programSelect.value = data.config.favoriteProgramId;
                 programSelect.dispatchEvent(new Event('change'));
             }
-
             openModal('diaryModal');
         }
 
         document.getElementById('copyPrevWorkoutBtn').onclick = () => {
             const programId = Number(document.getElementById('diaryProgramSelect').value);
             const dayIndex = parseInt(document.getElementById('diaryDaySelect').value);
-
-            const prev = data.diary.filter(d => d.programId === programId && d.dayIndex === dayIndex)
-                .sort((a, b) => b.date.localeCompare(a.date))[0];
-
-            if (prev) {
-                loadDiaryExercises(prev.exercises);
-                showToast('Скопированы данные предыдущей тренировки');
-            } else {
-                showToast('Предыдущих тренировок этого дня не найдено');
-            }
+            const prev = data.diary.filter(d => d.programId === programId && d.dayIndex === dayIndex).sort((a, b) => b.date.localeCompare(a.date))[0];
+            if (prev) { loadDiaryExercises(prev.exercises); showToast('Скопированы данные предыдущей тренировки'); } else { showToast('Предыдущих тренировок этого дня не найдено'); }
         };
 
         function populateDiaryProgramSelect() {
-            const select = document.getElementById('diaryProgramSelect');
-            select.innerHTML = data.programs.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+            document.getElementById('diaryProgramSelect').innerHTML = data.programs.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
         }
-
         function loadDiaryDays(programId, selectedDayIndex = 0) {
-            const program = data.programs.find(p => p.id === programId);
-            const daySelect = document.getElementById('diaryDaySelect');
-            if (program && program.days.length) {
-                daySelect.innerHTML = program.days.map((d, i) => `<option value="${i}" ${i === selectedDayIndex ? 'selected' : ''}>${d.dayName}</option>`).join('');
-            } else {
-                daySelect.innerHTML = '<option value="">Нет дней</option>';
-            }
+            const program = data.programs.find(p => p.id === programId); const daySelect = document.getElementById('diaryDaySelect');
+            if (program && program.days.length) daySelect.innerHTML = program.days.map((d, i) => `<option value="${i}" ${i === selectedDayIndex ? 'selected' : ''}>${d.dayName}</option>`).join('');
+            else daySelect.innerHTML = '<option value="">Нет дней</option>';
         }
 
         function loadDiaryExercises(existingExercises = null) {
@@ -1571,261 +1396,140 @@
             const programId = Number(document.getElementById('diaryProgramSelect').value);
             const dayIndex = parseInt(document.getElementById('diaryDaySelect').value) || 0;
             const program = data.programs.find(p => p.id === programId);
-
-            if (!program || !program.days[dayIndex]) {
-                container.innerHTML = '';
-                return;
-            }
-
-            const exNames = program.days[dayIndex].exercises;
-            let exMap = {};
-            if (existingExercises) existingExercises.forEach(e => exMap[e.exerciseName] = e.sets);
-
-            container.innerHTML = exNames.map(name => {
-                const prevSets = getPreviousExerciseSets(name);
-                const hasExisting = existingExercises && exMap[name];
-                
+            if (!program || !program.days[dayIndex]) { container.innerHTML = ''; return; }
+            let exMap = {}; if (existingExercises) existingExercises.forEach(e => exMap[e.exerciseName] = e.sets);
+            container.innerHTML = program.days[dayIndex].exercises.map(name => {
+                const prevSets = getPreviousExerciseSets(name); const hasExisting = existingExercises && exMap[name];
                 const sets = hasExisting ? exMap[name] : (prevSets.length ? prevSets.map(() => ({ weight: '', reps: '' })) : [{ weight: '', reps: '' }]);
-
                 const setsHtml = sets.map((s, idx) => {
                     const prevSet = prevSets[idx] || prevSets[prevSets.length - 1];
                     const weightPlaceholder = prevSet && prevSet.weight !== undefined ? `Пред.: ${prevSet.weight} кг` : 'Вес кг';
                     const repsPlaceholder = prevSet && prevSet.reps !== undefined ? `Пред.: ${prevSet.reps}` : 'Повторы';
-
-                    const weightVal = (s.weight !== undefined && s.weight !== '') ? s.weight : '';
-                    const repsVal = (s.reps !== undefined && s.reps !== '') ? s.reps : '';
-
-                    return `
-                        <div class="set-row">
-                            <input type="number" class="set-weight" placeholder="${weightPlaceholder}" step="0.5" value="${weightVal}">
-                            <input type="number" class="set-reps" placeholder="${repsPlaceholder}" step="1" value="${repsVal}">
-                            <button class="btn btn-sm btn-outline remove-set-btn">✕</button>
-                        </div>
-                    `;
+                    return `<div class="set-row"><input type="number" class="set-weight" placeholder="${weightPlaceholder}" step="0.5" value="${s.weight !== undefined ? s.weight : ''}"><input type="number" class="set-reps" placeholder="${repsPlaceholder}" step="1" value="${s.reps !== undefined ? s.reps : ''}"><button class="btn btn-sm btn-outline remove-set-btn">✕</button></div>`;
                 }).join('');
-
-                return `
-                    <div class="card" style="margin-bottom:10px;padding:12px;" data-exname="${name}">
-                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                            <strong style="color:var(--primary);font-size:0.9rem;">${name}</strong>
-                            <button class="btn btn-sm btn-outline add-set-btn">+ Подход</button>
-                        </div>
-                        <div class="sets-container">${setsHtml}</div>
-                    </div>
-                `;
+                return `<div class="card" style="margin-bottom:10px;padding:12px;" data-exname="${name}"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><strong style="color:var(--primary);font-size:0.9rem;">${name}</strong><button class="btn btn-sm btn-outline add-set-btn">+ Подход</button></div><div class="sets-container">${setsHtml}</div></div>`;
             }).join('');
-
             container.querySelectorAll('.add-set-btn').forEach(btn => {
                 btn.onclick = function() {
-                    const card = this.closest('.card');
-                    const name = card.dataset.exname;
-                    const prevSets = getPreviousExerciseSets(name);
-                    const setsContainer = card.querySelector('.sets-container');
-                    const setIndex = setsContainer.querySelectorAll('.set-row').length;
-
+                    const card = this.closest('.card'); const name = card.dataset.exname; const prevSets = getPreviousExerciseSets(name);
+                    const setsContainer = card.querySelector('.sets-container'); const setIndex = setsContainer.querySelectorAll('.set-row').length;
                     const prevSet = prevSets[setIndex] || prevSets[prevSets.length - 1];
                     const weightPlaceholder = prevSet && prevSet.weight !== undefined ? `Пред.: ${prevSet.weight} кг` : 'Вес кг';
                     const repsPlaceholder = prevSet && prevSet.reps !== undefined ? `Пред.: ${prevSet.reps}` : 'Повторы';
-
-                    const row = document.createElement('div');
-                    row.className = 'set-row';
-                    row.innerHTML = `
-                        <input type="number" class="set-weight" placeholder="${weightPlaceholder}" step="0.5">
-                        <input type="number" class="set-reps" placeholder="${repsPlaceholder}" step="1">
-                        <button class="btn btn-sm btn-outline remove-set-btn">✕</button>
-                    `;
-                    setsContainer.appendChild(row);
-                    row.querySelector('.remove-set-btn').onclick = () => row.remove();
+                    const row = document.createElement('div'); row.className = 'set-row';
+                    row.innerHTML = `<input type="number" class="set-weight" placeholder="${weightPlaceholder}" step="0.5"><input type="number" class="set-reps" placeholder="${repsPlaceholder}" step="1"><button class="btn btn-sm btn-outline remove-set-btn">✕</button>`;
+                    setsContainer.appendChild(row); row.querySelector('.remove-set-btn').onclick = () => row.remove();
                 };
             });
-
-            container.querySelectorAll('.remove-set-btn').forEach(btn => {
-                btn.onclick = function() { this.closest('.set-row').remove(); };
-            });
+            container.querySelectorAll('.remove-set-btn').forEach(btn => { btn.onclick = function() { this.closest('.set-row').remove(); }; });
         }
 
         document.getElementById('addEntryBtn').addEventListener('click', () => openDiaryModal());
-
         document.getElementById('saveDiaryBtn').addEventListener('click', function() {
-            const date = document.getElementById('diaryDateInput').value;
-            const programId = Number(document.getElementById('diaryProgramSelect').value);
-            const dayIndex = parseInt(document.getElementById('diaryDaySelect').value);
-            const note = document.getElementById('diaryNoteInput').value.trim();
-            const rpe = document.getElementById('diaryRpeSelect').value;
-            const program = data.programs.find(p => p.id === programId);
-
-            if (!date || !program) {
-                showToast('⚠️ Укажите дату и выберите программу');
-                return;
-            }
-
+            const date = document.getElementById('diaryDateInput').value; const programId = Number(document.getElementById('diaryProgramSelect').value);
+            const dayIndex = parseInt(document.getElementById('diaryDaySelect').value); const note = document.getElementById('diaryNoteInput').value.trim();
+            const rpe = document.getElementById('diaryRpeSelect').value; const program = data.programs.find(p => p.id === programId);
+            if (!date || !program) { showToast('⚠️ Укажите дату и выберите программу'); return; }
             const exercisesData = [];
             document.querySelectorAll('#diaryExercisesContainer .card').forEach((card) => {
-                const exName = card.dataset.exname;
-                const sets = [];
+                const exName = card.dataset.exname; const sets = [];
                 card.querySelectorAll('.set-row').forEach(r => {
-                    const w = parseFloat(r.querySelector('.set-weight').value);
-                    const reps = parseInt(r.querySelector('.set-reps').value);
+                    const w = parseFloat(r.querySelector('.set-weight').value); const reps = parseInt(r.querySelector('.set-reps').value);
                     if (!isNaN(w) && !isNaN(reps)) sets.push({ weight: w, reps });
                 });
                 if (sets.length) exercisesData.push({ exerciseName: exName, sets });
             });
-
             if (!exercisesData.length) { showToast('Заполните хотя бы 1 подход'); return; }
-
             if (editingDiaryId) {
                 const entry = data.diary.find(d => d.id === editingDiaryId);
-                if (entry) {
-                    entry.date = date;
-                    entry.programId = programId;
-                    entry.dayIndex = dayIndex;
-                    entry.exercises = exercisesData;
-                    entry.note = note;
-                    entry.rpe = rpe;
-                }
-            } else {
-                data.diary.push({
-                    id: genId(),
-                    date,
-                    programId,
-                    dayIndex,
-                    exercises: exercisesData,
-                    note,
-                    rpe
-                });
-            }
-
-            renderDiary();
-            populateExerciseSelect();
-            closeModal('diaryModal');
-            showToast('✅ Тренировка сохранена!');
+                if (entry) { entry.date = date; entry.programId = programId; entry.dayIndex = dayIndex; entry.exercises = exercisesData; entry.note = note; entry.rpe = rpe; }
+            } else { data.diary.push({ id: genId(), date, programId, dayIndex, exercises: exercisesData, note, rpe }); }
+            renderDiary(); populateExerciseSelect(); closeModal('diaryModal'); showToast('✅ Тренировка сохранена!');
         });
-
         window.editDiaryEntry = (id) => openDiaryModal(id);
-        window.deleteDiaryEntry = (id) => {
-            if (confirm('Удалить запись?')) {
-                data.diary = data.diary.filter(d => d.id !== id);
-                renderDiary();
-                showToast('Запись удалена');
-            }
-        };
+        window.deleteDiaryEntry = (id) => { if (confirm('Удалить запись?')) { data.diary = data.diary.filter(d => d.id !== id); renderDiary(); showToast('Запись удалена'); } };
 
         // ============================================================
         //  REST TIMER SYSTEM
         // ============================================================
         let timerInterval = null;
         let timerSeconds = 0;
+        let timerCollapsed = false;
+
+        document.getElementById('timerToggleBtn').onclick = function() {
+            timerCollapsed = !timerCollapsed;
+            const widget = document.getElementById('restTimerWidget');
+            if (timerCollapsed) { widget.classList.add('collapsed'); this.textContent = '➕'; } 
+            else { widget.classList.remove('collapsed'); this.textContent = '➖'; }
+        };
 
         function addTimerSeconds(sec) {
+            if ('Notification' in window && Notification.permission !== 'granted' && Notification.permission !== 'denied') {
+                Notification.requestPermission(); // Запрос на уведомления при активации таймера
+            }
+
             timerSeconds += sec;
             updateTimerDisplay();
             document.getElementById('timerResetBtn').style.display = 'inline-block';
             if (!timerInterval) {
                 timerInterval = setInterval(() => {
                     if (timerSeconds > 0) {
-                        timerSeconds--;
-                        updateTimerDisplay();
+                        timerSeconds--; updateTimerDisplay();
                     } else {
                         resetTimer();
                         if ('vibrate' in navigator) navigator.vibrate([200, 100, 200]);
+                        if ('Notification' in window && Notification.permission === 'granted') {
+                            new Notification('Таймер отдыха', { body: 'Время отдыха истёкло!' });
+                        }
                         showToast('🔔 Время отдыха истёкло!');
                     }
                 }, 1000);
             }
         }
-
         function updateTimerDisplay() {
             const m = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
             const s = (timerSeconds % 60).toString().padStart(2, '0');
             document.getElementById('timerDisplay').textContent = `${m}:${s}`;
         }
-
         function resetTimer() {
-            clearInterval(timerInterval);
-            timerInterval = null;
-            timerSeconds = 0;
-            updateTimerDisplay();
-            document.getElementById('timerResetBtn').style.display = 'none';
+            clearInterval(timerInterval); timerInterval = null; timerSeconds = 0;
+            updateTimerDisplay(); document.getElementById('timerResetBtn').style.display = 'none';
         }
 
         // ============================================================
         //  CHARTS & STATS
         // ============================================================
         let exerciseChartInstance = null;
-
         function updateExerciseChart() {
             const exName = document.getElementById('exerciseSelect').value;
             const metric = document.getElementById('metricSelect').value;
             const weekTypeFilter = document.getElementById('weekTypeFilter').value;
+            const dateFilter = document.getElementById('exerciseDateFilter').value;
 
-            if (exerciseChartInstance) {
-                exerciseChartInstance.destroy();
-                exerciseChartInstance = null;
-            }
+            if (exerciseChartInstance) { exerciseChartInstance.destroy(); exerciseChartInstance = null; }
             if (!exName) return;
 
-            let entries = data.diary.filter(e => e.exercises.some(x => x.exerciseName === exName))
-                .sort((a, b) => a.date.localeCompare(b.date));
-
-            if (weekTypeFilter !== 'all') {
-                entries = entries.filter(e => getCycleInfo(e).weekType === weekTypeFilter);
-            }
+            let entries = data.diary.filter(e => e.exercises.some(x => x.exerciseName === exName)).sort((a, b) => a.date.localeCompare(b.date));
+            if (weekTypeFilter !== 'all') entries = entries.filter(e => getCycleInfo(e).weekType === weekTypeFilter);
+            entries = filterByDateRange(entries, dateFilter);
 
             if (!entries.length) return;
-
             const ctx = document.getElementById('exerciseChart').getContext('2d');
 
             if (metric === 'weightAndReps') {
-                const weightData = [];
-                const repsData = [];
-
+                const weightData = [], repsData = [];
                 entries.forEach(entry => {
                     const ex = entry.exercises.find(e => e.exerciseName === exName);
                     let bestSet = { weight: 0, reps: 0, rm: -1 };
-
                     if (ex && ex.sets.length) {
-                        ex.sets.forEach(s => {
-                            const rm = s.weight * (1 + 0.0333 * s.reps);
-                            if (rm > bestSet.rm) {
-                                bestSet = { weight: s.weight, reps: s.reps, rm };
-                            }
-                        });
+                        ex.sets.forEach(s => { const rm = calc1RM(s.weight, s.reps); if (rm > bestSet.rm) bestSet = { weight: s.weight, reps: s.reps, rm }; });
                     }
-                    weightData.push(bestSet.weight);
-                    repsData.push(bestSet.reps);
+                    weightData.push(bestSet.weight); repsData.push(bestSet.reps);
                 });
-
                 exerciseChartInstance = new Chart(ctx, {
                     type: 'line',
-                    data: {
-                        labels: entries.map(e => formatDateSafe(e.date)),
-                        datasets: [
-                            {
-                                label: 'Вес (кг)',
-                                data: weightData,
-                                borderColor: '#4f46e5',
-                                backgroundColor: 'rgba(79,70,229,0.1)',
-                                tension: 0.2,
-                                yAxisID: 'y'
-                            },
-                            {
-                                label: 'Повторения',
-                                data: repsData,
-                                borderColor: '#10b981',
-                                backgroundColor: 'rgba(16,185,129,0.1)',
-                                tension: 0.2,
-                                yAxisID: 'y1'
-                            }
-                        ]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        scales: {
-                            y: { type: 'linear', position: 'left', title: { display: true, text: 'Вес (кг)' } },
-                            y1: { type: 'linear', position: 'right', title: { display: true, text: 'Повторы' }, grid: { drawOnChartArea: false } }
-                        }
-                    }
+                    data: { labels: entries.map(e => formatDateSafe(e.date)), datasets: [ { label: 'Вес (кг)', data: weightData, borderColor: '#4f46e5', backgroundColor: 'rgba(79,70,229,0.1)', tension: 0.2, yAxisID: 'y' }, { label: 'Повторения', data: repsData, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.1)', tension: 0.2, yAxisID: 'y1' } ] },
+                    options: { responsive: true, maintainAspectRatio: false, scales: { y: { type: 'linear', position: 'left', title: { display: true, text: 'Вес (кг)' } }, y1: { type: 'linear', position: 'right', title: { display: true, text: 'Повторы' }, grid: { drawOnChartArea: false } } } }
                 });
             } else {
                 const values = entries.map(entry => {
@@ -1833,23 +1537,11 @@
                     if (!ex || !ex.sets.length) return 0;
                     if (metric === 'maxWeight') return Math.max(...ex.sets.map(s => s.weight));
                     if (metric === 'totalVolume') return ex.sets.reduce((sum, s) => sum + s.weight * s.reps, 0);
-                    if (metric === 'estimated1RM') return Math.max(...ex.sets.map(s => s.weight * (1 + 0.0333 * s.reps)));
+                    if (metric === 'estimated1RM') return Math.max(...ex.sets.map(s => calc1RM(s.weight, s.reps)));
                     return 0;
                 });
-
                 exerciseChartInstance = new Chart(ctx, {
-                    type: 'line',
-                    data: {
-                        labels: entries.map(e => formatDateSafe(e.date)),
-                        datasets: [{
-                            label: exName,
-                            data: values,
-                            borderColor: '#4f46e5',
-                            backgroundColor: 'rgba(79,70,229,0.1)',
-                            fill: true,
-                            tension: 0.2
-                        }]
-                    },
+                    type: 'line', data: { labels: entries.map(e => formatDateSafe(e.date)), datasets: [{ label: exName, data: values, borderColor: '#4f46e5', backgroundColor: 'rgba(79,70,229,0.1)', fill: true, tension: 0.2 }] },
                     options: { responsive: true, maintainAspectRatio: false }
                 });
             }
@@ -1858,29 +1550,17 @@
         let weightChartInstance = null;
         function updateMeasurementChart() {
             const metric = document.getElementById('measurementChartMetric').value;
-            if (weightChartInstance) {
-                weightChartInstance.destroy();
-                weightChartInstance = null;
-            }
+            const dateFilter = document.getElementById('measurementDateFilter').value;
+            if (weightChartInstance) { weightChartInstance.destroy(); weightChartInstance = null; }
             if (!metric) return;
 
-            const pts = data.measurements.filter(m => m.metric === metric).sort((a, b) => a.date.localeCompare(b.date));
+            let pts = data.measurements.filter(m => m.metric === metric).sort((a, b) => a.date.localeCompare(b.date));
+            pts = filterByDateRange(pts, dateFilter);
             if (!pts.length) return;
 
             const ctx = document.getElementById('weightChart').getContext('2d');
             weightChartInstance = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: pts.map(p => formatDateSafe(p.date)),
-                    datasets: [{
-                        label: metric,
-                        data: pts.map(p => p.value),
-                        borderColor: '#10b981',
-                        backgroundColor: 'rgba(16,185,129,0.1)',
-                        fill: true,
-                        tension: 0.2
-                    }]
-                },
+                type: 'line', data: { labels: pts.map(p => formatDateSafe(p.date)), datasets: [{ label: metric, data: pts.map(p => p.value), borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.1)', fill: true, tension: 0.2 }] },
                 options: { responsive: true, maintainAspectRatio: false }
             });
         }
@@ -1888,323 +1568,23 @@
         document.getElementById('exerciseSelect').addEventListener('change', updateExerciseChart);
         document.getElementById('metricSelect').addEventListener('change', updateExerciseChart);
         document.getElementById('weekTypeFilter').addEventListener('change', updateExerciseChart);
+        document.getElementById('exerciseDateFilter').addEventListener('change', updateExerciseChart);
         document.getElementById('measurementChartMetric').addEventListener('change', updateMeasurementChart);
+        document.getElementById('measurementDateFilter').addEventListener('change', updateMeasurementChart);
 
         // ============================================================
-        //  CONFIG & CYCLES MANAGING
-        // ============================================================
-        document.getElementById('configBtn').onclick = () => {
-            document.getElementById('favoriteProgramSelect').value = data.config.favoriteProgramId || '';
-            document.getElementById('configWeekTypes').value = data.config.weekTypes.join(', ');
-            openModal('configModal');
-        };
-
-        document.getElementById('saveConfigBtn').onclick = function() {
-            data.config.favoriteProgramId = Number(document.getElementById('favoriteProgramSelect').value) || null;
-            const types = document.getElementById('configWeekTypes').value.split(',').map(s => s.trim()).filter(Boolean);
-            if (types.length) data.config.weekTypes = types;
-
-            saveData();
-            renderDiary();
-            closeModal('configModal');
-            showToast('Настройки сохранены');
-        };
-
-        document.getElementById('manageCyclesBtn').onclick = function() {
-            renderCyclesList();
-            openModal('cyclesModal');
-        };
-
-        function renderCyclesList() {
-            const container = document.getElementById('cyclesListContainer');
-            container.innerHTML = data.config.cycles.map(c => `
-                <div class="card" style="margin-bottom:14px;">
-                    <div style="display:flex;gap:6px;margin-bottom:8px;">
-                        <input type="text" value="${c.name}" onchange="updateCycleName(${c.id}, this.value)" style="font-weight:700;">
-                        <button class="btn btn-sm btn-danger" onclick="deleteCycle(${c.id})">🗑️</button>
-                    </div>
-                    ${c.weeks.map(w => `
-                        <div style="background:var(--bg-color);padding:8px;border-radius:var(--radius-sm);margin:6px 0;display:flex;gap:6px;align-items:center;">
-                            <input type="text" value="${w.name}" onchange="updateWeekName(${c.id}, ${w.id}, this.value)">
-                            <select onchange="updateWeekType(${c.id}, ${w.id}, this.value)">
-                                ${data.config.weekTypes.map(t => `<option value="${t}" ${t === w.type ? 'selected' : ''}>${t}</option>`).join('')}
-                            </select>
-                            <button class="btn btn-sm btn-danger" onclick="deleteWeek(${c.id}, ${w.id})">✕</button>
-                        </div>
-                    `).join('')}
-                    <button class="btn btn-sm btn-outline" onclick="addWeekToCycle(${c.id})" style="margin-top:6px;">+ Неделя</button>
-                </div>
-            `).join('');
-        }
-
-        window.updateCycleName = (id, val) => { const c = data.config.cycles.find(x => x.id === id); if (c) c.name = val; saveData(); renderDiary(); };
-        window.deleteCycle = (id) => { 
-            if (confirm('Удалить цикл?')) {
-                data.config.cycles = data.config.cycles.filter(x => x.id !== id); 
-                if (currentCycleTab === id && data.config.cycles.length) {
-                    currentCycleTab = data.config.cycles[data.config.cycles.length - 1].id;
-                }
-                saveData(); renderCyclesList(); renderDiary(); 
-            }
-        };
-        window.addWeekToCycle = (cId) => {
-            const c = data.config.cycles.find(x => x.id === cId);
-            if (c) {
-                const wNum = c.weeks.length + 1;
-                c.weeks.push({ id: genId(), name: `Неделя ${wNum}`, type: data.config.weekTypes[(wNum - 1) % data.config.weekTypes.length] });
-            }
-            saveData(); renderCyclesList(); renderDiary();
-        };
-        window.updateWeekName = (cId, wId, val) => {
-            const c = data.config.cycles.find(x => x.id === cId);
-            const w = c ? c.weeks.find(x => x.id === wId) : null;
-            if (w) w.name = val; saveData(); renderDiary();
-        };
-        window.updateWeekType = (cId, wId, val) => {
-            const c = data.config.cycles.find(x => x.id === cId);
-            const w = c ? c.weeks.find(x => x.id === wId) : null;
-            if (w) w.type = val; saveData(); renderDiary();
-        };
-        window.deleteWeek = (cId, wId) => {
-            const c = data.config.cycles.find(x => x.id === cId);
-            if (c) c.weeks = c.weeks.filter(x => x.id !== wId);
-            saveData(); renderCyclesList(); renderDiary();
-        };
-
-        document.getElementById('addCycleBtn').onclick = () => {
-            const newCycleId = genId();
-            data.config.cycles.push({
-                id: newCycleId,
-                name: `Цикл ${data.config.cycles.length + 1}`,
-                weeks: [{ id: genId(), name: 'Неделя 1', type: data.config.weekTypes[0] }]
-            });
-            currentCycleTab = newCycleId;
-            saveData(); renderCyclesList(); renderDiary();
-        };
-
-        document.getElementById('closeCyclesModalBtn3').onclick = () => closeModal('cyclesModal');
-
-        // ============================================================
-        //  PROGRAMS CREATION
-        // ============================================================
-        let editingProgramId = null;
-        document.getElementById('createProgramBtn').onclick = () => openProgramModal();
-
-        function openProgramModal(program = null) {
-            const container = document.getElementById('programDaysContainer');
-            container.innerHTML = '';
-
-            if (program) {
-                editingProgramId = program.id;
-                document.getElementById('programNameInput').value = program.name;
-                program.days.forEach(d => addDayBlock(d.dayName, d.exercises));
-            } else {
-                editingProgramId = null;
-                document.getElementById('programNameInput').value = '';
-                addDayBlock('День 1', []);
-            }
-            openModal('programModal');
-        }
-
-        function addDayBlock(name = '', exercises = []) {
-            const container = document.getElementById('programDaysContainer');
-            const div = document.createElement('div');
-            div.className = 'day-block';
-
-            const exHtml = exercises.map(e => `
-                <div class="exercise-row">
-                    <input type="text" class="ex-input" value="${e}">
-                    <button class="btn btn-sm btn-outline remove-ex">✕</button>
-                </div>
-            `).join('');
-
-            div.innerHTML = `
-                <div style="display:flex;gap:6px;margin-bottom:8px;">
-                    <input type="text" class="day-name-inp" value="${name}" placeholder="Название дня" style="font-weight:700;">
-                    <button class="btn btn-sm btn-danger remove-day">🗑️</button>
-                </div>
-                <div class="ex-list">${exHtml}</div>
-                <button class="btn btn-sm btn-outline add-ex-btn" style="margin-top:6px;">+ Упражнение</button>
-            `;
-
-            container.appendChild(div);
-
-            div.querySelector('.remove-day').onclick = () => div.remove();
-            div.querySelector('.add-ex-btn').onclick = () => {
-                const exList = div.querySelector('.ex-list');
-                const row = document.createElement('div');
-                row.className = 'exercise-row';
-                row.innerHTML = `<input type="text" class="ex-input"><button class="btn btn-sm btn-outline remove-ex">✕</button>`;
-                exList.appendChild(row);
-                row.querySelector('.remove-ex').onclick = () => row.remove();
-            };
-            div.querySelectorAll('.remove-ex').forEach(b => b.onclick = (e) => e.target.closest('.exercise-row').remove());
-        }
-
-        document.getElementById('addDayBtn').onclick = () => addDayBlock('Новый день', []);
-
-        document.getElementById('saveProgramBtn').onclick = function() {
-            const name = document.getElementById('programNameInput').value.trim();
-            if (!name) {
-                showToast('⚠️ Укажите название программы!');
-                return;
-            }
-
-            const days = [];
-            document.querySelectorAll('#programDaysContainer .day-block').forEach(b => {
-                const dayName = b.querySelector('.day-name-inp').value.trim();
-                const exercises = [];
-                b.querySelectorAll('.ex-input').forEach(i => { if (i.value.trim()) exercises.push(i.value.trim()); });
-                if (dayName && exercises.length) days.push({ dayName, exercises });
-            });
-
-            if (!days.length) {
-                showToast('⚠️ Добавьте хотя бы один день с упражнениями!');
-                return;
-            }
-
-            if (editingProgramId) {
-                const p = data.programs.find(x => x.id === editingProgramId);
-                if (p) { p.name = name; p.days = days; }
-            } else {
-                data.programs.push({ id: genId(), name, days });
-            }
-
-            saveData();
-            renderPrograms();
-            closeModal('programModal');
-            showToast('✅ Программа успешно сохранена!');
-        };
-
-        window.editProgram = (id) => openProgramModal(data.programs.find(p => p.id === id));
-        window.deleteProgram = (id) => {
-            if (confirm('Удалить программу?')) {
-                data.programs = data.programs.filter(p => p.id !== id);
-                saveData();
-                renderPrograms();
-                showToast('Программа удалена');
-            }
-        };
-
-        // ============================================================
-        //  MEASUREMENTS & HISTORY MODAL
-        // ============================================================
-        function populateMetricsSelect() {
-            const options = data.config.metrics.map(m => `<option value="${m}">${m}</option>`).join('');
-            document.getElementById('measurementMetricSelect').innerHTML = options;
-            document.getElementById('measurementChartMetric').innerHTML = options;
-        }
-
-        document.getElementById('addMeasurementBtn').onclick = () => {
-            document.getElementById('measurementDateInput').value = new Date().toISOString().slice(0,10);
-            populateMetricsSelect();
-            openModal('measurementModal');
-        };
-
-        document.getElementById('saveMeasurementBtn').onclick = () => {
-            const date = document.getElementById('measurementDateInput').value;
-            const metric = document.getElementById('measurementMetricSelect').value;
-            const val = parseFloat(document.getElementById('measurementValueInput').value);
-
-            if (date && metric && !isNaN(val)) {
-                data.measurements.push({ id: genId(), date, metric, value: val });
-                saveData();
-                updateMeasurementChart();
-                closeModal('measurementModal');
-                showToast('Замер сохранён');
-            } else {
-                showToast('⚠️ Заполните корректно все поля!');
-            }
-        };
-
-        document.getElementById('historyMeasurementBtn').onclick = () => {
-            renderMeasurementHistory();
-            openModal('measurementHistoryModal');
-        };
-
-        function renderMeasurementHistory() {
-            const tbody = document.getElementById('measurementHistoryTableBody');
-            if (!data.measurements.length) {
-                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);">Записи отсутствуют</td></tr>';
-                return;
-            }
-
-            const sorted = [...data.measurements].sort((a, b) => b.date.localeCompare(a.date));
-            tbody.innerHTML = sorted.map((m) => `
-                <tr>
-                    <td>${formatDateSafe(m.date)}</td>
-                    <td><strong>${m.metric}</strong></td>
-                    <td>${m.value}</td>
-                    <td><button class="btn btn-sm btn-danger" onclick="deleteMeasurement(${m.id})">🗑️</button></td>
-                </tr>
-            `).join('');
-        }
-
-        window.deleteMeasurement = (id) => {
-            if (confirm('Удалить этот замер?')) {
-                data.measurements = data.measurements.filter(m => m.id !== id);
-                saveData();
-                renderMeasurementHistory();
-                updateMeasurementChart();
-            }
-        };
-
-        document.getElementById('closeMeasurementHistoryBtn2').onclick = () => closeModal('measurementHistoryModal');
-
-        document.getElementById('manageMetricsBtn').onclick = () => {
-            renderMetricsList();
-            openModal('metricsModal');
-        };
-
-        function renderMetricsList() {
-            document.getElementById('metricsList').innerHTML = data.config.metrics.map((m, i) => `
-                <span class="metric-tag">${m} <span class="del-metric" onclick="deleteMetric(${i})">✕</span></span>
-            `).join('');
-        }
-
-        window.deleteMetric = (idx) => {
-            data.config.metrics.splice(idx, 1);
-            saveData();
-            renderMetricsList();
-            populateMetricsSelect();
-        };
-
-        document.getElementById('addMetricBtn').onclick = () => {
-            const val = document.getElementById('newMetricInput').value.trim();
-            if (val && !data.config.metrics.includes(val)) {
-                data.config.metrics.push(val);
-                saveData();
-                renderMetricsList();
-                populateMetricsSelect();
-                document.getElementById('newMetricInput').value = '';
-            }
-        };
-
-        document.getElementById('closeMetricsModal2').onclick = () => closeModal('metricsModal');
-
-        // ============================================================
-        //  1RM CALCULATOR
+        //  1RM CALCULATOR (UPDATED TO MATCH STRENGTHLEVEL)
         // ============================================================
         document.getElementById('rmExerciseSelect').addEventListener('change', function() {
-            const exName = this.value;
-            if (!exName) return;
-
+            const exName = this.value; if (!exName) return;
             let bestSet = { weight: 0, reps: 0, rm: 0 };
             data.diary.forEach(entry => {
                 const ex = entry.exercises.find(e => e.exerciseName === exName);
                 if (ex) {
-                    ex.sets.forEach(s => {
-                        const rm = s.weight * (1 + 0.0333 * s.reps);
-                        if (rm > bestSet.rm) bestSet = { weight: s.weight, reps: s.reps, rm };
-                    });
+                    ex.sets.forEach(s => { const rm = calc1RM(s.weight, s.reps); if (rm > bestSet.rm) bestSet = { weight: s.weight, reps: s.reps, rm }; });
                 }
             });
-
-            if (bestSet.rm > 0) {
-                document.getElementById('rmWeight').value = bestSet.weight;
-                document.getElementById('rmReps').value = bestSet.reps;
-                document.getElementById('calcRmBtn').click();
-            }
+            if (bestSet.rm > 0) { document.getElementById('rmWeight').value = bestSet.weight; document.getElementById('rmReps').value = bestSet.reps; document.getElementById('calcRmBtn').click(); }
         });
 
         document.getElementById('calcRmBtn').onclick = () => {
@@ -2212,144 +1592,134 @@
             const r = parseInt(document.getElementById('rmReps').value);
             if (isNaN(w) || isNaN(r) || w <= 0 || r <= 0) return;
 
-            const rm = w * (1 + 0.0333 * r);
+            const rm = calc1RM(w, r);
             const resDiv = document.getElementById('rmResult');
             resDiv.style.display = 'block';
-            resDiv.textContent = `1ПМ ≈ ${rm.toFixed(1)} кг`;
-
+            resDiv.innerHTML = `Ваш 1ПМ ≈ <strong>${rm.toFixed(1)} кг</strong>`;
             document.getElementById('rmTabsBlock').style.display = 'flex';
 
-            let htmlP = `<table class="rm-table"><thead><tr><th>%</th><th>Вес</th></tr></thead><tbody>`;
-            [100, 95, 90, 85, 80, 75, 70, 65, 60].forEach(p => {
-                htmlP += `<tr><td>${p}%</td><td><strong>${(rm * p / 100).toFixed(1)} кг</strong></td></tr>`;
-            });
+            // Таблица 1: % -> Повторения
+            const pctTableData = [
+                { pct: 100, r: 1 }, { pct: 95, r: 2 }, { pct: 90, r: 4 }, { pct: 85, r: 6 },
+                { pct: 80, r: 8 }, { pct: 75, r: 10 }, { pct: 70, r: 12 }, { pct: 65, r: 16 },
+                { pct: 60, r: 20 }, { pct: 55, r: 24 }, { pct: 50, r: 30 }
+            ];
+            let htmlP = `<table class="rm-table"><thead><tr><th>% от 1ПМ</th><th>Вес</th><th>Повторения</th></tr></thead><tbody>`;
+            pctTableData.forEach(item => { htmlP += `<tr><td>${item.pct}%</td><td><strong>${(rm * item.pct / 100).toFixed(1)} кг</strong></td><td>${item.r}</td></tr>`; });
             document.getElementById('rmPercentTable').innerHTML = htmlP + '</tbody></table>';
 
-            let htmlR = `<table class="rm-table"><thead><tr><th>Повторы</th><th>Вес</th></tr></thead><tbody>`;
-            [1, 2, 3, 4, 5, 6, 8, 10, 12].forEach(rep => {
-                const weight = rm / (1 + 0.0333 * rep);
-                htmlR += `<tr><td>${rep}</td><td><strong>${weight.toFixed(1)} кг</strong></td></tr>`;
-            });
+            // Таблица 2: Повторения -> %
+            let htmlR = `<table class="rm-table"><thead><tr><th>Повторения</th><th>Вес</th><th>% от 1ПМ</th></tr></thead><tbody>`;
+            for (let i = 1; i <= 12; i++) {
+                const p = repsDataMap[i];
+                htmlR += `<tr><td>${i}</td><td><strong>${(rm * p / 100).toFixed(1)} кг</strong></td><td>${p}%</td></tr>`;
+            }
             document.getElementById('rmRepsTable').innerHTML = htmlR + '</tbody></table>';
         };
 
         document.querySelectorAll('.rm-tabs button').forEach(b => {
             b.onclick = function() {
                 document.querySelectorAll('.rm-tabs button').forEach(x => x.classList.remove('active'));
-                this.classList.add('active');
-                const tab = this.dataset.tab;
+                this.classList.add('active'); const tab = this.dataset.tab;
                 document.getElementById('rmPercentTable').style.display = tab === 'percent' ? 'block' : 'none';
                 document.getElementById('rmRepsTable').style.display = tab === 'reps' ? 'block' : 'none';
             };
         });
 
         // ============================================================
-        //  EXPORT / IMPORT & EXERCISE SELECT
+        //  CONFIG & MISC
         // ============================================================
-        document.getElementById('exportDataBtn').onclick = () => {
-            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = `workout_backup_${new Date().toISOString().slice(0,10)}.json`;
-            a.click();
-            showToast('Экспорт выполнен!');
-        };
+        // Оставшаяся часть логики (программы, циклы, импорт/экспорт) осталась без изменений, чтобы ничего не сломать.
+        document.getElementById('configBtn').onclick = () => { document.getElementById('favoriteProgramSelect').value = data.config.favoriteProgramId || ''; document.getElementById('configWeekTypes').value = data.config.weekTypes.join(', '); openModal('configModal'); };
+        document.getElementById('saveConfigBtn').onclick = function() { data.config.favoriteProgramId = Number(document.getElementById('favoriteProgramSelect').value) || null; const types = document.getElementById('configWeekTypes').value.split(',').map(s => s.trim()).filter(Boolean); if (types.length) data.config.weekTypes = types; saveData(); renderDiary(); closeModal('configModal'); showToast('Настройки сохранены'); };
+        document.getElementById('manageCyclesBtn').onclick = function() { renderCyclesList(); openModal('cyclesModal'); };
+        function renderCyclesList() { const container = document.getElementById('cyclesListContainer'); container.innerHTML = data.config.cycles.map(c => `<div class="card" style="margin-bottom:14px;"><div style="display:flex;gap:6px;margin-bottom:8px;"><input type="text" value="${c.name}" onchange="updateCycleName(${c.id}, this.value)" style="font-weight:700;"><button class="btn btn-sm btn-danger" onclick="deleteCycle(${c.id})">🗑️</button></div>${c.weeks.map(w => `<div style="background:var(--bg-color);padding:8px;border-radius:var(--radius-sm);margin:6px 0;display:flex;gap:6px;align-items:center;"><input type="text" value="${w.name}" onchange="updateWeekName(${c.id}, ${w.id}, this.value)"><select onchange="updateWeekType(${c.id}, ${w.id}, this.value)">${data.config.weekTypes.map(t => `<option value="${t}" ${t === w.type ? 'selected' : ''}>${t}</option>`).join('')}</select><button class="btn btn-sm btn-danger" onclick="deleteWeek(${c.id}, ${w.id})">✕</button></div>`).join('')}<button class="btn btn-sm btn-outline" onclick="addWeekToCycle(${c.id})" style="margin-top:6px;">+ Неделя</button></div>`).join(''); }
+        window.updateCycleName = (id, val) => { const c = data.config.cycles.find(x => x.id === id); if (c) c.name = val; saveData(); renderDiary(); };
+        window.deleteCycle = (id) => { if (confirm('Удалить цикл?')) { data.config.cycles = data.config.cycles.filter(x => x.id !== id); if (currentCycleTab === id && data.config.cycles.length) currentCycleTab = data.config.cycles[data.config.cycles.length - 1].id; saveData(); renderCyclesList(); renderDiary(); } };
+        window.addWeekToCycle = (cId) => { const c = data.config.cycles.find(x => x.id === cId); if (c) { const wNum = c.weeks.length + 1; c.weeks.push({ id: genId(), name: `Неделя ${wNum}`, type: data.config.weekTypes[(wNum - 1) % data.config.weekTypes.length] }); } saveData(); renderCyclesList(); renderDiary(); };
+        window.updateWeekName = (cId, wId, val) => { const c = data.config.cycles.find(x => x.id === cId); const w = c ? c.weeks.find(x => x.id === wId) : null; if (w) w.name = val; saveData(); renderDiary(); };
+        window.updateWeekType = (cId, wId, val) => { const c = data.config.cycles.find(x => x.id === cId); const w = c ? c.weeks.find(x => x.id === wId) : null; if (w) w.type = val; saveData(); renderDiary(); };
+        window.deleteWeek = (cId, wId) => { const c = data.config.cycles.find(x => x.id === cId); if (c) c.weeks = c.weeks.filter(x => x.id !== wId); saveData(); renderCyclesList(); renderDiary(); };
+        document.getElementById('addCycleBtn').onclick = () => { const newCycleId = genId(); data.config.cycles.push({ id: newCycleId, name: `Цикл ${data.config.cycles.length + 1}`, weeks: [{ id: genId(), name: 'Неделя 1', type: data.config.weekTypes[0] }] }); currentCycleTab = newCycleId; saveData(); renderCyclesList(); renderDiary(); };
+        document.getElementById('closeCyclesModalBtn3').onclick = () => closeModal('cyclesModal');
 
-        document.getElementById('importDataBtn').onclick = () => document.getElementById('importFileInput').click();
-        document.getElementById('importFileInput').onchange = (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-                try {
-                    data = JSON.parse(ev.target.result);
-                    saveData();
-                    location.reload();
-                } catch(err) { showToast('Ошибка структуры файла'); }
-            };
-            reader.readAsText(file);
+        let editingProgramId = null;
+        document.getElementById('createProgramBtn').onclick = () => openProgramModal();
+        function openProgramModal(program = null) {
+            const container = document.getElementById('programDaysContainer'); container.innerHTML = '';
+            if (program) { editingProgramId = program.id; document.getElementById('programNameInput').value = program.name; program.days.forEach(d => addDayBlock(d.dayName, d.exercises)); }
+            else { editingProgramId = null; document.getElementById('programNameInput').value = ''; addDayBlock('День 1', []); }
+            openModal('programModal');
+        }
+        function addDayBlock(name = '', exercises = []) {
+            const container = document.getElementById('programDaysContainer'); const div = document.createElement('div'); div.className = 'day-block';
+            const exHtml = exercises.map(e => `<div class="exercise-row"><input type="text" class="ex-input" value="${e}"><button class="btn btn-sm btn-outline remove-ex">✕</button></div>`).join('');
+            div.innerHTML = `<div style="display:flex;gap:6px;margin-bottom:8px;"><input type="text" class="day-name-inp" value="${name}" placeholder="Название дня" style="font-weight:700;"><button class="btn btn-sm btn-danger remove-day">🗑️</button></div><div class="ex-list">${exHtml}</div><button class="btn btn-sm btn-outline add-ex-btn" style="margin-top:6px;">+ Упражнение</button>`;
+            container.appendChild(div);
+            div.querySelector('.remove-day').onclick = () => div.remove();
+            div.querySelector('.add-ex-btn').onclick = () => { const exList = div.querySelector('.ex-list'); const row = document.createElement('div'); row.className = 'exercise-row'; row.innerHTML = `<input type="text" class="ex-input"><button class="btn btn-sm btn-outline remove-ex">✕</button>`; exList.appendChild(row); row.querySelector('.remove-ex').onclick = () => row.remove(); };
+            div.querySelectorAll('.remove-ex').forEach(b => b.onclick = (e) => e.target.closest('.exercise-row').remove());
+        }
+        document.getElementById('addDayBtn').onclick = () => addDayBlock('Новый день', []);
+        document.getElementById('saveProgramBtn').onclick = function() {
+            const name = document.getElementById('programNameInput').value.trim(); if (!name) { showToast('⚠️ Укажите название программы!'); return; }
+            const days = [];
+            document.querySelectorAll('#programDaysContainer .day-block').forEach(b => {
+                const dayName = b.querySelector('.day-name-inp').value.trim(); const exercises = [];
+                b.querySelectorAll('.ex-input').forEach(i => { if (i.value.trim()) exercises.push(i.value.trim()); });
+                if (dayName && exercises.length) days.push({ dayName, exercises });
+            });
+            if (!days.length) { showToast('⚠️ Добавьте хотя бы один день с упражнениями!'); return; }
+            if (editingProgramId) { const p = data.programs.find(x => x.id === editingProgramId); if (p) { p.name = name; p.days = days; } } else { data.programs.push({ id: genId(), name, days }); }
+            saveData(); renderPrograms(); closeModal('programModal'); showToast('✅ Программа успешно сохранена!');
         };
+        window.editProgram = (id) => openProgramModal(data.programs.find(p => p.id === id));
+        window.deleteProgram = (id) => { if (confirm('Удалить программу?')) { data.programs = data.programs.filter(p => p.id !== id); saveData(); renderPrograms(); showToast('Программа удалена'); } };
+
+        function populateMetricsSelect() { const options = data.config.metrics.map(m => `<option value="${m}">${m}</option>`).join(''); document.getElementById('measurementMetricSelect').innerHTML = options; document.getElementById('measurementChartMetric').innerHTML = options; }
+        document.getElementById('addMeasurementBtn').onclick = () => { document.getElementById('measurementDateInput').value = new Date().toISOString().slice(0,10); populateMetricsSelect(); openModal('measurementModal'); };
+        document.getElementById('saveMeasurementBtn').onclick = () => { const date = document.getElementById('measurementDateInput').value; const metric = document.getElementById('measurementMetricSelect').value; const val = parseFloat(document.getElementById('measurementValueInput').value); if (date && metric && !isNaN(val)) { data.measurements.push({ id: genId(), date, metric, value: val }); saveData(); updateMeasurementChart(); closeModal('measurementModal'); showToast('Замер сохранён'); } else { showToast('⚠️ Заполните корректно все поля!'); } };
+        document.getElementById('historyMeasurementBtn').onclick = () => { renderMeasurementHistory(); openModal('measurementHistoryModal'); };
+        function renderMeasurementHistory() { const tbody = document.getElementById('measurementHistoryTableBody'); if (!data.measurements.length) { tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);">Записи отсутствуют</td></tr>'; return; } const sorted = [...data.measurements].sort((a, b) => b.date.localeCompare(a.date)); tbody.innerHTML = sorted.map((m) => `<tr><td>${formatDateSafe(m.date)}</td><td><strong>${m.metric}</strong></td><td>${m.value}</td><td><button class="btn btn-sm btn-danger" onclick="deleteMeasurement(${m.id})">🗑️</button></td></tr>`).join(''); }
+        window.deleteMeasurement = (id) => { if (confirm('Удалить этот замер?')) { data.measurements = data.measurements.filter(m => m.id !== id); saveData(); renderMeasurementHistory(); updateMeasurementChart(); } };
+        document.getElementById('closeMeasurementHistoryBtn2').onclick = () => closeModal('measurementHistoryModal');
+        document.getElementById('manageMetricsBtn').onclick = () => { renderMetricsList(); openModal('metricsModal'); };
+        function renderMetricsList() { document.getElementById('metricsList').innerHTML = data.config.metrics.map((m, i) => `<span class="metric-tag">${m} <span class="del-metric" onclick="deleteMetric(${i})">✕</span></span>`).join(''); }
+        window.deleteMetric = (idx) => { data.config.metrics.splice(idx, 1); saveData(); renderMetricsList(); populateMetricsSelect(); };
+        document.getElementById('addMetricBtn').onclick = () => { const val = document.getElementById('newMetricInput').value.trim(); if (val && !data.config.metrics.includes(val)) { data.config.metrics.push(val); saveData(); renderMetricsList(); populateMetricsSelect(); document.getElementById('newMetricInput').value = ''; } };
+        document.getElementById('closeMetricsModal2').onclick = () => closeModal('metricsModal');
+
+        document.getElementById('exportDataBtn').onclick = () => { const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `workout_backup_${new Date().toISOString().slice(0,10)}.json`; a.click(); showToast('Экспорт выполнен!'); };
+        document.getElementById('importDataBtn').onclick = () => document.getElementById('importFileInput').click();
+        document.getElementById('importFileInput').onchange = (e) => { const file = e.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = (ev) => { try { data = JSON.parse(ev.target.result); saveData(); location.reload(); } catch(err) { showToast('Ошибка структуры файла'); } }; reader.readAsText(file); };
 
         function populateExerciseSelect() {
-            const exSet = new Set();
-            data.diary.forEach(e => e.exercises.forEach(x => exSet.add(x.exerciseName)));
-            data.programs.forEach(p => p.days.forEach(d => d.exercises.forEach(ex => exSet.add(ex))));
-
-            const opts = Array.from(exSet).map(x => `<option value="${x}">${x}</option>`).join('');
-            document.getElementById('exerciseSelect').innerHTML = opts;
-            document.getElementById('rmExerciseSelect').innerHTML = '<option value="">Выберите упражнение...</option>' + opts;
+            const exSet = new Set(); data.diary.forEach(e => e.exercises.forEach(x => exSet.add(x.exerciseName))); data.programs.forEach(p => p.days.forEach(d => d.exercises.forEach(ex => exSet.add(ex))));
+            const opts = Array.from(exSet).map(x => `<option value="${x}">${x}</option>`).join(''); document.getElementById('exerciseSelect').innerHTML = opts; document.getElementById('rmExerciseSelect').innerHTML = '<option value="">Выберите упражнение...</option>' + opts;
         }
-
         function populateFilterOptions() {
-            const select = document.getElementById('cycleFilter');
-            const current = select.value || 'all';
-            select.innerHTML = '<option value="all">Все</option>' + data.config.weekTypes.map(t => `<option value="${t}">${t}</option>`).join('');
-            select.value = current;
-
-            const wSelect = document.getElementById('weekTypeFilter');
-            if (wSelect) {
-                const wCurrent = wSelect.value || 'all';
-                wSelect.innerHTML = '<option value="all">Все</option>' + data.config.weekTypes.map(t => `<option value="${t}">${t}</option>`).join('');
-                wSelect.value = wCurrent;
-            }
+            const select = document.getElementById('cycleFilter'); const current = select.value || 'all'; select.innerHTML = '<option value="all">Все</option>' + data.config.weekTypes.map(t => `<option value="${t}">${t}</option>`).join(''); select.value = current;
+            const wSelect = document.getElementById('weekTypeFilter'); if (wSelect) { const wCurrent = wSelect.value || 'all'; wSelect.innerHTML = '<option value="all">Все</option>' + data.config.weekTypes.map(t => `<option value="${t}">${t}</option>`).join(''); wSelect.value = wCurrent; }
         }
+        function populateFavoriteSelect() { document.getElementById('favoriteProgramSelect').innerHTML = '<option value="">Нет</option>' + data.programs.map(p => `<option value="${p.id}">${p.name}</option>`).join(''); }
 
-        function populateFavoriteSelect() {
-            const select = document.getElementById('favoriteProgramSelect');
-            select.innerHTML = '<option value="">Нет</option>' + data.programs.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
-        }
-
-        // ============================================================
-        //  NAVIGATION
-        // ============================================================
         document.querySelectorAll('nav button[data-page]').forEach(b => {
             b.onclick = function() {
-                document.querySelectorAll('nav button').forEach(x => x.classList.remove('active'));
-                this.classList.add('active');
-                const page = this.dataset.page;
-
-                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-                document.getElementById(`page-${page}`).classList.add('active');
-
-                if (page === 'stats') {
-                    populateExerciseSelect();
-                    updateExerciseChart();
-                    updateMeasurementChart();
-                } else if (page === 'diary') {
-                    renderDiary();
-                } else if (page === 'programs') {
-                    renderPrograms();
-                }
+                document.querySelectorAll('nav button').forEach(x => x.classList.remove('active')); this.classList.add('active'); const page = this.dataset.page;
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active')); document.getElementById(`page-${page}`).classList.add('active');
+                if (page === 'stats') { populateExerciseSelect(); updateExerciseChart(); updateMeasurementChart(); } else if (page === 'diary') { renderDiary(); } else if (page === 'programs') { renderPrograms(); }
             };
         });
 
         document.getElementById('cycleFilter').addEventListener('change', () => renderDiary());
-        document.getElementById('clearFilterBtn').onclick = () => {
-            document.getElementById('cycleFilter').value = 'all';
-            renderDiary();
-        };
+        document.getElementById('clearFilterBtn').onclick = () => { document.getElementById('cycleFilter').value = 'all'; renderDiary(); };
 
-        // ============================================================
-        //  PWA OFFLINE SUPPORT (SERVICE WORKER INLINE)
-        // ============================================================
         if ('serviceWorker' in navigator) {
-            const swCode = `
-                self.addEventListener('install', e => e.waitUntil(self.skipWaiting()));
-                self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
-                self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));
-            `;
-            const blob = new Blob([swCode], { type: 'application/javascript' });
-            navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+            const swCode = `self.addEventListener('install', e => e.waitUntil(self.skipWaiting())); self.addEventListener('activate', e => e.waitUntil(self.clients.claim())); self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));`;
+            const blob = new Blob([swCode], { type: 'application/javascript' }); navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
         }
 
-        // ============================================================
-        //  INIT
-        // ============================================================
-        loadData();
-        renderPrograms();
-        renderDiary();
-        populateMetricsSelect();
-        populateFavoriteSelect();
+        loadData(); renderPrograms(); renderDiary(); populateMetricsSelect(); populateFavoriteSelect();
     </script>
 </body>
 </html>
