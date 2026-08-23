@@ -14,14 +14,8 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <style>
         /* ===== RESET & VARIABLES ===== */
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            -webkit-tap-highlight-color: transparent;
-        }
-
         :root {
+            color-scheme: light;
             --primary: #4f46e5;
             --primary-hover: #4338ca;
             --primary-light: #e0e7ff;
@@ -50,6 +44,7 @@
         }
 
         body.dark-theme {
+            color-scheme: dark;
             --bg-color: #0f172a;
             --surface: #1e293b;
             --text-main: #f8fafc;
@@ -58,12 +53,19 @@
             --primary-light: #312e81;
         }
 
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
         body {
             font-family: 'Inter', sans-serif;
             background: var(--bg-color);
             color: var(--text-main);
             padding: 12px;
-            padding-bottom: 150px; /* Увеличен отступ снизу */
+            padding-bottom: 150px;
             line-height: 1.5;
             min-height: 100vh;
             transition: background 0.3s, color 0.3s;
@@ -122,6 +124,10 @@
         nav button:hover:not(.active) {
             background: var(--primary-light);
             color: var(--primary-dark);
+        }
+
+        body.dark-theme nav button:hover:not(.active) {
+            color: #c7d2fe;
         }
 
         /* ===== PAGES ===== */
@@ -185,12 +191,16 @@
 
         .btn-danger { background: #fee2e2; color: var(--danger); }
         .btn-danger:hover { background: var(--danger); color: white; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25); }
+        body.dark-theme .btn-danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+        body.dark-theme .btn-danger:hover { background: var(--danger); color: white; }
 
         .btn-success { background: var(--success); color: white; }
         .btn-success:hover { background: var(--success-hover); box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25); }
 
         .btn-warning { background: #fef3c7; color: var(--warning-hover); }
         .btn-warning:hover { background: var(--warning); color: white; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25); }
+        body.dark-theme .btn-warning { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+        body.dark-theme .btn-warning:hover { background: var(--warning); color: white; }
 
         .btn-sm { padding: 6px 14px; font-size: 0.8rem; border-radius: 8px; }
 
@@ -200,7 +210,7 @@
             color: var(--text-main);
         }
 
-        .btn-outline:hover { background: var(--bg-color); border-color: #cbd5e1; transform: translateY(-1px); }
+        .btn-outline:hover { background: var(--bg-color); border-color: var(--primary); transform: translateY(-1px); }
         .btn-block { width: 100%; justify-content: center; }
 
         /* ===== FORMS ===== */
@@ -216,6 +226,11 @@
             transition: var(--transition);
             -webkit-appearance: none;
             appearance: none;
+        }
+
+        input::placeholder, select::placeholder {
+            color: var(--text-muted);
+            opacity: 1;
         }
 
         input:focus, select:focus {
@@ -271,7 +286,7 @@
             box-shadow: var(--shadow-sm);
         }
 
-        .program-item:hover { box-shadow: var(--shadow-md); border-color: #cbd5e1; }
+        .program-item:hover { box-shadow: var(--shadow-md); border-color: var(--primary-light); }
 
         .program-item h3 {
             font-size: 1.15rem;
@@ -340,6 +355,7 @@
             color: var(--primary);
             box-shadow: var(--shadow-sm);
         }
+        body.dark-theme .diary-cycle-tabs button.active { color: #818cf8; }
 
         .diary-cycle-container { margin-bottom: 20px; }
 
@@ -400,7 +416,7 @@
             font-size: 0.78rem;
         }
 
-        body.dark-theme .diary-entry .date { color: #a5b4fc; }
+        body.dark-theme .diary-entry .date { color: #a5b4fc; background: rgba(99, 102, 241, 0.2); }
 
         .diary-entry .day-name { font-weight: 700; font-size: 1rem; color: var(--text-main); }
         .diary-entry .exercises { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
@@ -438,6 +454,7 @@
 
         .set-badge .set-index { color: var(--text-muted); font-size: 0.7rem; font-weight: 700; margin-right: 6px; }
         .set-badge strong { font-weight: 700; color: var(--primary); }
+        body.dark-theme .set-badge strong { color: #818cf8; }
         .set-badge .set-x { color: var(--text-muted); margin: 0 4px; font-size: 0.75rem; }
 
         .volume-tag {
@@ -488,7 +505,7 @@
             font-weight: 600;
         }
 
-        body.dark-theme .cycle-badge { color: #a5b4fc; }
+        body.dark-theme .cycle-badge { color: #a5b4fc; background: rgba(99, 102, 241, 0.2); }
 
         .config-info {
             background: var(--bg-color);
@@ -515,41 +532,109 @@
 
         .filter-bar select { width: auto; flex: 1; min-width: 120px; padding: 6px 10px; font-size: 0.85rem; }
 
-        /* ===== REST TIMER WIDGET ===== */
+        /* ===== REST TIMER WIDGET (ВЕРНУЛ СТИЛЬ ПО УМОЛЧАНИЮ) ===== */
         .rest-timer-widget {
             position: fixed;
             bottom: 85px;
-            right: 16px;
+            left: 16px;
             background: var(--surface);
             border: 1px solid var(--border-color);
             box-shadow: var(--shadow-lg);
-            border-radius: var(--radius-md);
-            padding: 10px 14px;
+            border-radius: 100px;
+            padding: 6px 12px;
             z-index: 900;
             display: flex;
             align-items: center;
             gap: 10px;
-            transition: var(--transition);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+            width: max-content;
+            max-width: calc(100vw - 32px);
         }
-        
+
         .rest-timer-widget.collapsed {
-            border-radius: 100px;
+            width: 48px;
+            height: 48px;
+            padding: 0;
+            border-radius: 50%;
+            justify-content: center;
+            gap: 0;
         }
-        
-        .rest-timer-widget.collapsed .timer-quick-btns,
-        .rest-timer-widget.collapsed #timerResetBtn {
-            display: none !important;
+
+        .rest-timer-widget.collapsed .timer-content-wrap {
+            opacity: 0;
+            width: 0;
+            display: none;
+        }
+
+        .timer-icon-btn {
+            background: transparent;
+            border: none;
+            font-size: 1.4rem;
+            cursor: pointer;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-main);
+            min-width: 32px;
+            height: 32px;
+        }
+
+        .timer-content-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            opacity: 1;
+            transition: opacity 0.2s;
         }
 
         .timer-display {
-            font-size: 1.2rem;
-            font-weight: 800;
-            color: var(--primary);
-            min-width: 50px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-main);
+            min-width: 42px;
             text-align: center;
         }
 
         .timer-quick-btns { display: flex; gap: 4px; }
+        .timer-quick-btns button {
+            padding: 4px 8px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background: var(--bg-color);
+            color: var(--text-main);
+            font-weight: 600;
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .timer-quick-btns button:active {
+            background: var(--primary-light);
+        }
+
+        #timerResetBtn {
+            background: var(--danger);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.78rem;
+            cursor: pointer;
+            padding: 0;
+            margin-left: 2px;
+            transition: var(--transition);
+        }
+        
+        #timerResetBtn:active {
+            transform: scale(0.9);
+        }
 
         /* ===== STATS ===== */
         .stats-controls {
@@ -686,6 +771,7 @@
             border-radius: var(--radius-md);
             border: 1px solid var(--success);
         }
+        body.dark-theme .rm-result { color: #34d399; }
 
         .rm-tabs {
             display: flex;
@@ -707,6 +793,7 @@
         }
 
         .rm-tabs button.active { background: var(--primary-light); color: var(--primary-hover); }
+        body.dark-theme .rm-tabs button.active { color: #c7d2fe; background: rgba(99, 102, 241, 0.2); }
 
         .metric-tag {
             display: inline-flex;
@@ -770,7 +857,6 @@
             .page { padding: 16px 12px; border-radius: var(--radius-md); }
             h2 { font-size: 1.2rem; }
             .btn { padding: 8px 14px; font-size: 0.82rem; }
-            .rest-timer-widget { bottom: 75px; right: 10px; left: 10px; justify-content: space-between; }
         }
     </style>
 </head>
@@ -888,7 +974,6 @@
                 </div>
             </div>
 
-            <!-- Обновлённый Калькулятор 1ПМ -->
             <div class="card">
                 <h3 style="margin-bottom:12px;font-size:1.05rem;">Калькулятор 1ПМ</h3>
                 <div class="stats-controls">
@@ -927,15 +1012,17 @@
         </div>
 
         <!-- REST TIMER WIDGET -->
-        <div class="rest-timer-widget" id="restTimerWidget">
-            <button class="btn btn-sm btn-outline" id="timerToggleBtn" style="padding:4px 8px; border-radius:50px;">➖</button>
-            <div class="timer-display" id="timerDisplay">00:00</div>
-            <div class="timer-quick-btns">
-                <button class="btn btn-sm btn-outline" onclick="addTimerSeconds(30)">+30s</button>
-                <button class="btn btn-sm btn-outline" onclick="addTimerSeconds(60)">+60s</button>
-                <button class="btn btn-sm btn-outline" onclick="addTimerSeconds(90)">+90s</button>
+        <div class="rest-timer-widget collapsed" id="restTimerWidget">
+            <button class="timer-icon-btn" id="timerToggleBtn" title="Развернуть таймер">⏱️</button>
+            <div class="timer-content-wrap">
+                <div class="timer-display" id="timerDisplay">00:00</div>
+                <div class="timer-quick-btns">
+                    <button onclick="addTimerSeconds(30)">+30</button>
+                    <button onclick="addTimerSeconds(60)">+60</button>
+                    <button onclick="addTimerSeconds(90)">+90</button>
+                </div>
+                <button id="timerResetBtn" onclick="resetTimer()" title="Сбросить">0</button>
             </div>
-            <button class="btn btn-sm btn-danger" id="timerResetBtn" style="display:none; border-radius:50px;" onclick="resetTimer()">✕</button>
         </div>
 
         <!-- MODALS -->
@@ -960,9 +1047,8 @@
             <div class="modal-content">
                 <button class="modal-close-btn" id="closeDiaryModalBtn">✕</button>
                 <h3 id="diaryModalTitle">Запись тренировки</h3>
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <div style="margin-bottom:8px;">
                     <label style="margin:0;">Дата</label>
-                    <button class="btn btn-sm btn-outline" id="copyPrevWorkoutBtn">📋 Скопировать прошлую</button>
                 </div>
                 <input type="date" id="diaryDateInput" />
                 <label>Программа</label>
@@ -1115,7 +1201,6 @@
             return entries.filter(e => new Date(e[dateField]) >= limit);
         }
         
-        // Карта процентов для калькулятора (StrengthLevel / Lombardi Base)
         const repsDataMap = { 1:100, 2:97, 3:94, 4:92, 5:89, 6:86, 7:83, 8:81, 9:78, 10:75, 11:73, 12:71 };
         function calc1RM(w, r) {
             return repsDataMap[r] ? (w / (repsDataMap[r] / 100)) : (w * (1 + 0.0333 * r));
@@ -1375,13 +1460,6 @@
             openModal('diaryModal');
         }
 
-        document.getElementById('copyPrevWorkoutBtn').onclick = () => {
-            const programId = Number(document.getElementById('diaryProgramSelect').value);
-            const dayIndex = parseInt(document.getElementById('diaryDaySelect').value);
-            const prev = data.diary.filter(d => d.programId === programId && d.dayIndex === dayIndex).sort((a, b) => b.date.localeCompare(a.date))[0];
-            if (prev) { loadDiaryExercises(prev.exercises); showToast('Скопированы данные предыдущей тренировки'); } else { showToast('Предыдущих тренировок этого дня не найдено'); }
-        };
-
         function populateDiaryProgramSelect() {
             document.getElementById('diaryProgramSelect').innerHTML = data.programs.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
         }
@@ -1450,50 +1528,116 @@
         window.deleteDiaryEntry = (id) => { if (confirm('Удалить запись?')) { data.diary = data.diary.filter(d => d.id !== id); renderDiary(); showToast('Запись удалена'); } };
 
         // ============================================================
-        //  REST TIMER SYSTEM
+        //  REST TIMER SYSTEM (С PUSH-УВЕДОМЛЕНИЯМИ И WEB WORKER)
         // ============================================================
-        let timerInterval = null;
-        let timerSeconds = 0;
-        let timerCollapsed = false;
+        let timerInterval = false;
+        let timerTarget = 0;
+        let timerCollapsed = true;
 
         document.getElementById('timerToggleBtn').onclick = function() {
             timerCollapsed = !timerCollapsed;
             const widget = document.getElementById('restTimerWidget');
-            if (timerCollapsed) { widget.classList.add('collapsed'); this.textContent = '➕'; } 
-            else { widget.classList.remove('collapsed'); this.textContent = '➖'; }
+            if (timerCollapsed) { 
+                widget.classList.add('collapsed'); 
+            } else { 
+                widget.classList.remove('collapsed'); 
+            }
         };
 
-        function addTimerSeconds(sec) {
-            if ('Notification' in window && Notification.permission !== 'granted' && Notification.permission !== 'denied') {
-                Notification.requestPermission(); // Запрос на уведомления при активации таймера
-            }
+        const workerCode = `
+            let interval = null;
+            self.onmessage = function(e) {
+                if (e.data.command === 'start') {
+                    if (interval) clearInterval(interval);
+                    interval = setInterval(() => {
+                        self.postMessage('tick');
+                    }, 1000);
+                } else if (e.data.command === 'stop') {
+                    if (interval) clearInterval(interval);
+                    interval = null;
+                }
+            };
+        `;
+        const workerBlob = new Blob([workerCode], { type: 'application/javascript' });
+        const timerWorker = new Worker(URL.createObjectURL(workerBlob));
 
-            timerSeconds += sec;
+        timerWorker.onmessage = function(e) {
+            if (e.data === 'tick') {
+                checkTimer();
+            }
+        };
+
+        document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === 'visible' && timerInterval) {
+                checkTimer();
+            }
+        });
+
+        function addTimerSeconds(sec) {
+            // Запрос разрешений на Push-уведомления для мобильных устройств
+            if ('Notification' in window && Notification.permission !== 'granted' && Notification.permission !== 'denied') {
+                Notification.requestPermission();
+            }
+            
+            const now = Date.now();
+            if (timerTarget < now) {
+                timerTarget = now + sec * 1000;
+            } else {
+                timerTarget += sec * 1000;
+            }
+            
             updateTimerDisplay();
-            document.getElementById('timerResetBtn').style.display = 'inline-block';
+            
             if (!timerInterval) {
-                timerInterval = setInterval(() => {
-                    if (timerSeconds > 0) {
-                        timerSeconds--; updateTimerDisplay();
-                    } else {
-                        resetTimer();
-                        if ('vibrate' in navigator) navigator.vibrate([200, 100, 200]);
-                        if ('Notification' in window && Notification.permission === 'granted') {
-                            new Notification('Таймер отдыха', { body: 'Время отдыха истёкло!' });
-                        }
-                        showToast('🔔 Время отдыха истёкло!');
-                    }
-                }, 1000);
+                timerInterval = true;
+                timerWorker.postMessage({ command: 'start' });
             }
         }
-        function updateTimerDisplay() {
-            const m = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
-            const s = (timerSeconds % 60).toString().padStart(2, '0');
-            document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+
+        function checkTimer() {
+            if (!timerInterval) return;
+            const now = Date.now();
+            const remaining = Math.round((timerTarget - now) / 1000);
+            
+            if (remaining > 0) {
+                updateTimerDisplay(remaining);
+            } else {
+                resetTimer();
+                if ('vibrate' in navigator) navigator.vibrate([200, 100, 200]);
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    try {
+                        navigator.serviceWorker.ready.then(registration => {
+                            registration.showNotification('Дневник тренировок', {
+                                body: 'Время отдыха истёкло!',
+                                icon: './logo.png',
+                                vibrate: [200, 100, 200]
+                            });
+                        }).catch(() => {
+                            new Notification('Дневник тренировок', { body: 'Время отдыха истёкло!' });
+                        });
+                    } catch (e) {
+                        new Notification('Дневник тренировок', { body: 'Время отдыха истёкло!' });
+                    }
+                }
+                showToast('🔔 Время отдыха истёкло!');
+            }
         }
+
+        function updateTimerDisplay(forceSeconds = null) {
+            let s = forceSeconds;
+            if (s === null) {
+                s = Math.max(0, Math.round((timerTarget - Date.now()) / 1000));
+            }
+            const m = Math.floor(s / 60).toString().padStart(2, '0');
+            const sec = (s % 60).toString().padStart(2, '0');
+            document.getElementById('timerDisplay').textContent = `${m}:${sec}`;
+        }
+
         function resetTimer() {
-            clearInterval(timerInterval); timerInterval = null; timerSeconds = 0;
-            updateTimerDisplay(); document.getElementById('timerResetBtn').style.display = 'none';
+            timerInterval = false;
+            timerTarget = 0;
+            timerWorker.postMessage({ command: 'stop' });
+            updateTimerDisplay(0);
         }
 
         // ============================================================
@@ -1573,7 +1717,7 @@
         document.getElementById('measurementDateFilter').addEventListener('change', updateMeasurementChart);
 
         // ============================================================
-        //  1RM CALCULATOR (UPDATED TO MATCH STRENGTHLEVEL)
+        //  1RM CALCULATOR
         // ============================================================
         document.getElementById('rmExerciseSelect').addEventListener('change', function() {
             const exName = this.value; if (!exName) return;
@@ -1598,7 +1742,6 @@
             resDiv.innerHTML = `Ваш 1ПМ ≈ <strong>${rm.toFixed(1)} кг</strong>`;
             document.getElementById('rmTabsBlock').style.display = 'flex';
 
-            // Таблица 1: % -> Повторения
             const pctTableData = [
                 { pct: 100, r: 1 }, { pct: 95, r: 2 }, { pct: 90, r: 4 }, { pct: 85, r: 6 },
                 { pct: 80, r: 8 }, { pct: 75, r: 10 }, { pct: 70, r: 12 }, { pct: 65, r: 16 },
@@ -1608,7 +1751,6 @@
             pctTableData.forEach(item => { htmlP += `<tr><td>${item.pct}%</td><td><strong>${(rm * item.pct / 100).toFixed(1)} кг</strong></td><td>${item.r}</td></tr>`; });
             document.getElementById('rmPercentTable').innerHTML = htmlP + '</tbody></table>';
 
-            // Таблица 2: Повторения -> %
             let htmlR = `<table class="rm-table"><thead><tr><th>Повторения</th><th>Вес</th><th>% от 1ПМ</th></tr></thead><tbody>`;
             for (let i = 1; i <= 12; i++) {
                 const p = repsDataMap[i];
@@ -1629,7 +1771,6 @@
         // ============================================================
         //  CONFIG & MISC
         // ============================================================
-        // Оставшаяся часть логики (программы, циклы, импорт/экспорт) осталась без изменений, чтобы ничего не сломать.
         document.getElementById('configBtn').onclick = () => { document.getElementById('favoriteProgramSelect').value = data.config.favoriteProgramId || ''; document.getElementById('configWeekTypes').value = data.config.weekTypes.join(', '); openModal('configModal'); };
         document.getElementById('saveConfigBtn').onclick = function() { data.config.favoriteProgramId = Number(document.getElementById('favoriteProgramSelect').value) || null; const types = document.getElementById('configWeekTypes').value.split(',').map(s => s.trim()).filter(Boolean); if (types.length) data.config.weekTypes = types; saveData(); renderDiary(); closeModal('configModal'); showToast('Настройки сохранены'); };
         document.getElementById('manageCyclesBtn').onclick = function() { renderCyclesList(); openModal('cyclesModal'); };
