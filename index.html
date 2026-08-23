@@ -1531,17 +1531,135 @@
         window.deleteDiaryEntry = (id) => { if (confirm('Удалить запись?')) { data.diary = data.diary.filter(d => d.id !== id); renderDiary(); showToast('Запись удалена'); } };
 
         // ============================================================
-        //  REST TIMER SYSTEM — УПРОЩЁННАЯ ВЕРСИЯ ИЗ INDEX23
+        //  REST TIMER SYSTEM — С Web Worker для фоновой работы и Service Worker для уведомлений
         // ============================================================
-        let timerInterval = null;
-        let timerSeconds = 0;
+        let timerInterval = false;          // флаг, запущен ли таймер
+        let timerTarget = 0;                // время окончания в миллисекундах
         let timerCollapsed = false;
 
-        // Запрос разрешения на уведомления при загрузке, чтобы они точно работали
+        // Код Web Worker для отсчёта секунд в фоне
+        const workerCode = `
+            let interval = null;
+            self.onmessage = function(e) {
+                if (e.data.command === 'start') {
+                    if (interval) clearInterval(interval);
+                    interval = setInterval(() => {
+                        self.postMessage('tick');
+                    }, 1000);
+                } else if (e.data.command === 'stop') {
+                    if (interval) clearInterval(interval);
+                    interval = null;
+                }
+            };
+        `;
+        const workerBlob = new Blob([workerCode], { type: 'application/javascript' });
+        const timerWorker = new Worker(URL.createObjectURL(workerBlob));
+
+        // Обработка тиков от воркера
+        timerWorker.onmessage = function(e) {
+            if (e.data === 'tick') {
+                checkTimer();
+            }
+        };
+
+        // При изменении видимости страницы проверяем таймер (на случай, если воркер задерживается)
+        document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === 'visible' && timerInterval) {
+                checkTimer();
+            }
+        });
+
+        // Запрос разрешения на уведомления при загрузке
         if ('Notification' in window && Notification.permission === 'default') {
             Notification.requestPermission();
         }
 
+        function addTimerSeconds(sec) {
+            // Запрашиваем разрешение, если ещё не получено
+            if ('Notification' in window && Notification.permission !== 'granted' && Notification.permission !== 'denied') {
+                Notification.requestPermission();
+            }
+
+            const now = Date.now();
+            if (timerTarget < now) {
+                timerTarget = now + sec * 1000;
+            } else {
+                timerTarget += sec * 1000;
+            }
+
+            updateTimerDisplay();
+            document.getElementById('timerResetBtn').style.display = 'inline-block';
+
+            if (!timerInterval) {
+                timerInterval = true;
+                timerWorker.postMessage({ command: 'start' });
+            }
+        }
+
+        function checkTimer() {
+            if (!timerInterval) return;
+            const now = Date.now();
+            const remaining = Math.round((timerTarget - now) / 1000);
+
+            if (remaining > 0) {
+                updateTimerDisplay(remaining);
+            } else {
+                resetTimer();
+                // Вибросигнал
+                if ('vibrate' in navigator) navigator.vibrate([200, 100, 200]);
+
+                // Показать уведомление через Service Worker (если зарегистрирован) или через Notification
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    // Пытаемся отправить через Service Worker
+                    if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+                        navigator.serviceWorker.ready.then(registration => {
+                            registration.showNotification('Дневник тренировок', {
+                                body: '⏰ Время отдыха истекло!',
+                                icon: './logo.png',
+                                vibrate: [200, 100, 200]
+                            });
+                        }).catch(() => {
+                            // Fallback
+                            new Notification('Дневник тренировок', {
+                                body: '⏰ Время отдыха истекло!',
+                                icon: './logo.png'
+                            });
+                        });
+                    } else {
+                        // Если Service Worker не активен, используем обычное уведомление
+                        try {
+                            new Notification('Дневник тренировок', {
+                                body: '⏰ Время отдыха истекло!',
+                                icon: './logo.png'
+                            });
+                        } catch (e) {
+                            // игнорируем
+                        }
+                    }
+                }
+                showToast('🔔 Время отдыха истекло!');
+            }
+        }
+
+        function updateTimerDisplay(forceSeconds = null) {
+            let s = forceSeconds;
+            if (s === null) {
+                s = Math.max(0, Math.round((timerTarget - Date.now()) / 1000));
+            }
+            const m = Math.floor(s / 60).toString().padStart(2, '0');
+            const sec = (s % 60).toString().padStart(2, '0');
+            document.getElementById('timerDisplay').textContent = `${m}:${sec}`;
+        }
+
+        function resetTimer() {
+            timerInterval = false;
+            timerTarget = 0;
+            timerWorker.postMessage({ command: 'stop' });
+            updateTimerDisplay(0);
+            document.getElementById('timerResetBtn').style.display = 'none';
+        }
+
+        // Кнопка свёртывания/развёртывания
         document.getElementById('timerToggleBtn').onclick = function() {
             timerCollapsed = !timerCollapsed;
             const widget = document.getElementById('restTimerWidget');
@@ -1553,55 +1671,6 @@
                 this.textContent = '➖';
             }
         };
-
-        function addTimerSeconds(sec) {
-            // Запрашиваем разрешение на уведомления, если ещё не получено
-            if ('Notification' in window && Notification.permission !== 'granted' && Notification.permission !== 'denied') {
-                Notification.requestPermission();
-            }
-
-            timerSeconds += sec;
-            updateTimerDisplay();
-            document.getElementById('timerResetBtn').style.display = 'inline-block';
-            if (!timerInterval) {
-                timerInterval = setInterval(() => {
-                    if (timerSeconds > 0) {
-                        timerSeconds--;
-                        updateTimerDisplay();
-                    } else {
-                        resetTimer();
-                        // Вибросигнал
-                        if ('vibrate' in navigator) navigator.vibrate([200, 100, 200]);
-                        // Уведомление — простой и надёжный способ
-                        if ('Notification' in window && Notification.permission === 'granted') {
-                            try {
-                                new Notification('Дневник тренировок', {
-                                    body: '⏰ Время отдыха истекло!',
-                                    icon: './logo.png'
-                                });
-                            } catch (e) {
-                                // fallback — ничего не делаем
-                            }
-                        }
-                        showToast('🔔 Время отдыха истекло!');
-                    }
-                }, 1000);
-            }
-        }
-
-        function updateTimerDisplay() {
-            const m = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
-            const s = (timerSeconds % 60).toString().padStart(2, '0');
-            document.getElementById('timerDisplay').textContent = `${m}:${s}`;
-        }
-
-        function resetTimer() {
-            clearInterval(timerInterval);
-            timerInterval = null;
-            timerSeconds = 0;
-            updateTimerDisplay();
-            document.getElementById('timerResetBtn').style.display = 'none';
-        }
 
         // ============================================================
         //  CHARTS & STATS
@@ -1818,8 +1887,14 @@
         document.getElementById('cycleFilter').addEventListener('change', () => renderDiary());
         document.getElementById('clearFilterBtn').onclick = () => { document.getElementById('cycleFilter').value = 'all'; renderDiary(); };
 
+        // Регистрация Service Worker (для уведомлений и работы в фоне)
         if ('serviceWorker' in navigator) {
-            const swCode = `self.addEventListener('install', e => e.waitUntil(self.skipWaiting())); self.addEventListener('activate', e => e.waitUntil(self.clients.claim())); self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));`;
+            const swCode = `
+                self.addEventListener('install', e => e.waitUntil(self.skipWaiting()));
+                self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+                self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));
+                // Обработка уведомлений, если нужно
+            `;
             const blob = new Blob([swCode], { type: 'application/javascript' });
             navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
         }
