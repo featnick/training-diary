@@ -532,72 +532,41 @@
 
         .filter-bar select { width: auto; flex: 1; min-width: 120px; padding: 6px 10px; font-size: 0.85rem; }
 
-        /* ===== REST TIMER WIDGET (ВЕРНУЛ СТИЛЬ ПО УМОЛЧАНИЮ) ===== */
+        /* ===== REST TIMER WIDGET — ДИЗАЙН ИЗ INDEX23 ===== */
         .rest-timer-widget {
             position: fixed;
             bottom: 85px;
-            left: 16px;
+            right: 16px;
             background: var(--surface);
             border: 1px solid var(--border-color);
             box-shadow: var(--shadow-lg);
-            border-radius: 100px;
-            padding: 6px 12px;
+            border-radius: var(--radius-md);
+            padding: 10px 14px;
             z-index: 900;
             display: flex;
             align-items: center;
             gap: 10px;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            overflow: hidden;
-            width: max-content;
-            max-width: calc(100vw - 32px);
+            transition: var(--transition);
         }
 
-        .rest-timer-widget.collapsed {
-            width: 48px;
-            height: 48px;
-            padding: 0;
-            border-radius: 50%;
-            justify-content: center;
-            gap: 0;
-        }
-
-        .rest-timer-widget.collapsed .timer-content-wrap {
-            opacity: 0;
-            width: 0;
-            display: none;
-        }
-
-        .timer-icon-btn {
-            background: transparent;
-            border: none;
-            font-size: 1.4rem;
-            cursor: pointer;
-            padding: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--text-main);
-            min-width: 32px;
-            height: 32px;
-        }
-
-        .timer-content-wrap {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            opacity: 1;
-            transition: opacity 0.2s;
+        .rest-timer-widget.collapsed .timer-quick-btns,
+        .rest-timer-widget.collapsed #timerResetBtn {
+            display: none !important;
         }
 
         .timer-display {
-            font-size: 1rem;
-            font-weight: 700;
-            color: var(--text-main);
-            min-width: 42px;
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--primary);
+            min-width: 50px;
             text-align: center;
         }
 
-        .timer-quick-btns { display: flex; gap: 4px; }
+        .timer-quick-btns {
+            display: flex;
+            gap: 4px;
+        }
+
         .timer-quick-btns button {
             padding: 4px 8px;
             border: 1px solid var(--border-color);
@@ -605,33 +574,43 @@
             background: var(--bg-color);
             color: var(--text-main);
             font-weight: 600;
-            font-size: 0.78rem;
+            font-size: 0.75rem;
             cursor: pointer;
             transition: var(--transition);
         }
-        
+
         .timer-quick-btns button:active {
             background: var(--primary-light);
         }
 
+        #timerToggleBtn {
+            padding: 4px 8px;
+            border-radius: 50px;
+            background: var(--surface);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+
+        #timerToggleBtn:hover {
+            background: var(--bg-color);
+        }
+
         #timerResetBtn {
+            display: none;
+            border-radius: 50px;
             background: var(--danger);
             color: white;
             border: none;
-            border-radius: 50%;
-            width: 28px;
-            height: 28px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            padding: 4px 10px;
             font-weight: 700;
-            font-size: 0.78rem;
+            font-size: 0.85rem;
             cursor: pointer;
-            padding: 0;
-            margin-left: 2px;
             transition: var(--transition);
         }
-        
+
         #timerResetBtn:active {
             transform: scale(0.9);
         }
@@ -857,6 +836,32 @@
             .page { padding: 16px 12px; border-radius: var(--radius-md); }
             h2 { font-size: 1.2rem; }
             .btn { padding: 8px 14px; font-size: 0.82rem; }
+            .rest-timer-widget {
+                bottom: 75px;
+                right: 10px;
+                left: 10px;
+                justify-content: space-between;
+                border-radius: var(--radius-md);
+                padding: 8px 12px;
+            }
+            .rest-timer-widget.collapsed {
+                left: auto;
+                right: 10px;
+                padding: 8px 12px;
+                border-radius: 100px;
+            }
+            .rest-timer-widget.collapsed .timer-quick-btns,
+            .rest-timer-widget.collapsed #timerResetBtn {
+                display: none !important;
+            }
+            .timer-quick-btns button {
+                font-size: 0.7rem;
+                padding: 3px 6px;
+            }
+            .timer-display {
+                font-size: 1rem;
+                min-width: 40px;
+            }
         }
     </style>
 </head>
@@ -1011,18 +1016,16 @@
             </div>
         </div>
 
-        <!-- REST TIMER WIDGET -->
-        <div class="rest-timer-widget collapsed" id="restTimerWidget">
-            <button class="timer-icon-btn" id="timerToggleBtn" title="Развернуть таймер">⏱️</button>
-            <div class="timer-content-wrap">
-                <div class="timer-display" id="timerDisplay">00:00</div>
-                <div class="timer-quick-btns">
-                    <button onclick="addTimerSeconds(30)">+30</button>
-                    <button onclick="addTimerSeconds(60)">+60</button>
-                    <button onclick="addTimerSeconds(90)">+90</button>
-                </div>
-                <button id="timerResetBtn" onclick="resetTimer()" title="Сбросить">0</button>
+        <!-- REST TIMER WIDGET — ДИЗАЙН ИЗ INDEX23 -->
+        <div class="rest-timer-widget" id="restTimerWidget">
+            <button class="btn btn-sm btn-outline" id="timerToggleBtn" style="padding:4px 8px; border-radius:50px;">➖</button>
+            <div class="timer-display" id="timerDisplay">00:00</div>
+            <div class="timer-quick-btns">
+                <button class="btn btn-sm btn-outline" onclick="addTimerSeconds(30)">+30s</button>
+                <button class="btn btn-sm btn-outline" onclick="addTimerSeconds(60)">+60s</button>
+                <button class="btn btn-sm btn-outline" onclick="addTimerSeconds(90)">+90s</button>
             </div>
+            <button class="btn btn-sm btn-danger" id="timerResetBtn" style="border-radius:50px;" onclick="resetTimer()">✕</button>
         </div>
 
         <!-- MODALS -->
@@ -1056,7 +1059,7 @@
                 <label>День</label>
                 <select id="diaryDaySelect"></select>
                 <div id="diaryExercisesContainer" style="margin-top:12px;"></div>
-                
+
                 <div style="margin-top:16px; border-top:1px solid var(--border-color); padding-top:10px;">
                     <label>RPE / Усталость (1-10)</label>
                     <select id="diaryRpeSelect">
@@ -1200,7 +1203,7 @@
             if (filterType === 'year') limit.setFullYear(now.getFullYear() - 1);
             return entries.filter(e => new Date(e[dateField]) >= limit);
         }
-        
+
         const repsDataMap = { 1:100, 2:97, 3:94, 4:92, 5:89, 6:86, 7:83, 8:81, 9:78, 10:75, 11:73, 12:71 };
         function calc1RM(w, r) {
             return repsDataMap[r] ? (w / (repsDataMap[r] / 100)) : (w * (1 + 0.0333 * r));
@@ -1528,116 +1531,76 @@
         window.deleteDiaryEntry = (id) => { if (confirm('Удалить запись?')) { data.diary = data.diary.filter(d => d.id !== id); renderDiary(); showToast('Запись удалена'); } };
 
         // ============================================================
-        //  REST TIMER SYSTEM (С PUSH-УВЕДОМЛЕНИЯМИ И WEB WORKER)
+        //  REST TIMER SYSTEM — УПРОЩЁННАЯ ВЕРСИЯ ИЗ INDEX23
         // ============================================================
-        let timerInterval = false;
-        let timerTarget = 0;
-        let timerCollapsed = true;
+        let timerInterval = null;
+        let timerSeconds = 0;
+        let timerCollapsed = false;
+
+        // Запрос разрешения на уведомления при загрузке, чтобы они точно работали
+        if ('Notification' in window && Notification.permission === 'default') {
+            Notification.requestPermission();
+        }
 
         document.getElementById('timerToggleBtn').onclick = function() {
             timerCollapsed = !timerCollapsed;
             const widget = document.getElementById('restTimerWidget');
-            if (timerCollapsed) { 
-                widget.classList.add('collapsed'); 
-            } else { 
-                widget.classList.remove('collapsed'); 
+            if (timerCollapsed) {
+                widget.classList.add('collapsed');
+                this.textContent = '➕';
+            } else {
+                widget.classList.remove('collapsed');
+                this.textContent = '➖';
             }
         };
-
-        const workerCode = `
-            let interval = null;
-            self.onmessage = function(e) {
-                if (e.data.command === 'start') {
-                    if (interval) clearInterval(interval);
-                    interval = setInterval(() => {
-                        self.postMessage('tick');
-                    }, 1000);
-                } else if (e.data.command === 'stop') {
-                    if (interval) clearInterval(interval);
-                    interval = null;
-                }
-            };
-        `;
-        const workerBlob = new Blob([workerCode], { type: 'application/javascript' });
-        const timerWorker = new Worker(URL.createObjectURL(workerBlob));
-
-        timerWorker.onmessage = function(e) {
-            if (e.data === 'tick') {
-                checkTimer();
-            }
-        };
-
-        document.addEventListener("visibilitychange", () => {
-            if (document.visibilityState === 'visible' && timerInterval) {
-                checkTimer();
-            }
-        });
 
         function addTimerSeconds(sec) {
-            // Запрос разрешений на Push-уведомления для мобильных устройств
+            // Запрашиваем разрешение на уведомления, если ещё не получено
             if ('Notification' in window && Notification.permission !== 'granted' && Notification.permission !== 'denied') {
                 Notification.requestPermission();
             }
-            
-            const now = Date.now();
-            if (timerTarget < now) {
-                timerTarget = now + sec * 1000;
-            } else {
-                timerTarget += sec * 1000;
-            }
-            
+
+            timerSeconds += sec;
             updateTimerDisplay();
-            
+            document.getElementById('timerResetBtn').style.display = 'inline-block';
             if (!timerInterval) {
-                timerInterval = true;
-                timerWorker.postMessage({ command: 'start' });
-            }
-        }
-
-        function checkTimer() {
-            if (!timerInterval) return;
-            const now = Date.now();
-            const remaining = Math.round((timerTarget - now) / 1000);
-            
-            if (remaining > 0) {
-                updateTimerDisplay(remaining);
-            } else {
-                resetTimer();
-                if ('vibrate' in navigator) navigator.vibrate([200, 100, 200]);
-                if ('Notification' in window && Notification.permission === 'granted') {
-                    try {
-                        navigator.serviceWorker.ready.then(registration => {
-                            registration.showNotification('Дневник тренировок', {
-                                body: 'Время отдыха истёкло!',
-                                icon: './logo.png',
-                                vibrate: [200, 100, 200]
-                            });
-                        }).catch(() => {
-                            new Notification('Дневник тренировок', { body: 'Время отдыха истёкло!' });
-                        });
-                    } catch (e) {
-                        new Notification('Дневник тренировок', { body: 'Время отдыха истёкло!' });
+                timerInterval = setInterval(() => {
+                    if (timerSeconds > 0) {
+                        timerSeconds--;
+                        updateTimerDisplay();
+                    } else {
+                        resetTimer();
+                        // Вибросигнал
+                        if ('vibrate' in navigator) navigator.vibrate([200, 100, 200]);
+                        // Уведомление — простой и надёжный способ
+                        if ('Notification' in window && Notification.permission === 'granted') {
+                            try {
+                                new Notification('Дневник тренировок', {
+                                    body: '⏰ Время отдыха истекло!',
+                                    icon: './logo.png'
+                                });
+                            } catch (e) {
+                                // fallback — ничего не делаем
+                            }
+                        }
+                        showToast('🔔 Время отдыха истекло!');
                     }
-                }
-                showToast('🔔 Время отдыха истёкло!');
+                }, 1000);
             }
         }
 
-        function updateTimerDisplay(forceSeconds = null) {
-            let s = forceSeconds;
-            if (s === null) {
-                s = Math.max(0, Math.round((timerTarget - Date.now()) / 1000));
-            }
-            const m = Math.floor(s / 60).toString().padStart(2, '0');
-            const sec = (s % 60).toString().padStart(2, '0');
-            document.getElementById('timerDisplay').textContent = `${m}:${sec}`;
+        function updateTimerDisplay() {
+            const m = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+            const s = (timerSeconds % 60).toString().padStart(2, '0');
+            document.getElementById('timerDisplay').textContent = `${m}:${s}`;
         }
 
         function resetTimer() {
-            timerInterval = false;
-            timerTarget = 0;
-            timerWorker.postMessage({ command: 'stop' });
-            updateTimerDisplay(0);
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerSeconds = 0;
+            updateTimerDisplay();
+            document.getElementById('timerResetBtn').style.display = 'none';
         }
 
         // ============================================================
@@ -1857,7 +1820,8 @@
 
         if ('serviceWorker' in navigator) {
             const swCode = `self.addEventListener('install', e => e.waitUntil(self.skipWaiting())); self.addEventListener('activate', e => e.waitUntil(self.clients.claim())); self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));`;
-            const blob = new Blob([swCode], { type: 'application/javascript' }); navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+            const blob = new Blob([swCode], { type: 'application/javascript' });
+            navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
         }
 
         loadData(); renderPrograms(); renderDiary(); populateMetricsSelect(); populateFavoriteSelect();
