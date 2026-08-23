@@ -1531,7 +1531,7 @@
         window.deleteDiaryEntry = (id) => { if (confirm('Удалить запись?')) { data.diary = data.diary.filter(d => d.id !== id); renderDiary(); showToast('Запись удалена'); } };
 
         // ============================================================
-        //  REST TIMER SYSTEM — С Web Worker для фоновой работы и Service Worker для уведомлений
+        //  REST TIMER SYSTEM — с Web Worker и Service Worker для уведомлений
         // ============================================================
         let timerInterval = false;          // флаг, запущен ли таймер
         let timerTarget = 0;                // время окончания в миллисекундах
@@ -1569,13 +1569,45 @@
             }
         });
 
-        // Запрос разрешения на уведомления при загрузке
+        // Запрос разрешения на уведомления при первом клике по таймеру (обработчик в addTimerSeconds)
+        // Также запрашиваем при загрузке, если ещё не запрошено
         if ('Notification' in window && Notification.permission === 'default') {
             Notification.requestPermission();
         }
 
+        // Функция для отправки уведомления через Service Worker или fallback
+        function sendNotification(title, body) {
+            if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+            // Пытаемся отправить через Service Worker, если он активен
+            if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+                navigator.serviceWorker.controller.postMessage({
+                    type: 'showNotification',
+                    title: title,
+                    body: body,
+                    icon: './logo.png'
+                });
+            } else {
+                // Если Service Worker не контролирует страницу, пробуем через registration
+                navigator.serviceWorker.ready.then(registration => {
+                    registration.showNotification(title, {
+                        body: body,
+                        icon: './logo.png',
+                        vibrate: [200, 100, 200]
+                    });
+                }).catch(() => {
+                    // Если не вышло, показываем обычное уведомление (только если страница активна)
+                    try {
+                        new Notification(title, { body: body, icon: './logo.png' });
+                    } catch (e) {
+                        // игнорируем
+                    }
+                });
+            }
+        }
+
         function addTimerSeconds(sec) {
-            // Запрашиваем разрешение, если ещё не получено
+            // Запрашиваем разрешение, если ещё не получено (по клику пользователя)
             if ('Notification' in window && Notification.permission !== 'granted' && Notification.permission !== 'denied') {
                 Notification.requestPermission();
             }
@@ -1608,35 +1640,9 @@
                 // Вибросигнал
                 if ('vibrate' in navigator) navigator.vibrate([200, 100, 200]);
 
-                // Показать уведомление через Service Worker (если зарегистрирован) или через Notification
-                if ('Notification' in window && Notification.permission === 'granted') {
-                    // Пытаемся отправить через Service Worker
-                    if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
-                        navigator.serviceWorker.ready.then(registration => {
-                            registration.showNotification('Дневник тренировок', {
-                                body: '⏰ Время отдыха истекло!',
-                                icon: './logo.png',
-                                vibrate: [200, 100, 200]
-                            });
-                        }).catch(() => {
-                            // Fallback
-                            new Notification('Дневник тренировок', {
-                                body: '⏰ Время отдыха истекло!',
-                                icon: './logo.png'
-                            });
-                        });
-                    } else {
-                        // Если Service Worker не активен, используем обычное уведомление
-                        try {
-                            new Notification('Дневник тренировок', {
-                                body: '⏰ Время отдыха истекло!',
-                                icon: './logo.png'
-                            });
-                        } catch (e) {
-                            // игнорируем
-                        }
-                    }
-                }
+                // Отправляем уведомление
+                sendNotification('Дневник тренировок', '⏰ Время отдыха истекло!');
+
                 showToast('🔔 Время отдыха истекло!');
             }
         }
@@ -1887,13 +1893,27 @@
         document.getElementById('cycleFilter').addEventListener('change', () => renderDiary());
         document.getElementById('clearFilterBtn').onclick = () => { document.getElementById('cycleFilter').value = 'all'; renderDiary(); };
 
-        // Регистрация Service Worker (для уведомлений и работы в фоне)
+        // Регистрация Service Worker с поддержкой уведомлений через сообщения
         if ('serviceWorker' in navigator) {
             const swCode = `
                 self.addEventListener('install', e => e.waitUntil(self.skipWaiting()));
                 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
-                self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));
-                // Обработка уведомлений, если нужно
+
+                // Обработка сообщений от основного скрипта для показа уведомлений
+                self.addEventListener('message', event => {
+                    if (event.data && event.data.type === 'showNotification') {
+                        self.registration.showNotification(event.data.title, {
+                            body: event.data.body,
+                            icon: event.data.icon || './logo.png',
+                            vibrate: [200, 100, 200]
+                        });
+                    }
+                });
+
+                // Обычный fetch для работы офлайн
+                self.addEventListener('fetch', e => {
+                    e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+                });
             `;
             const blob = new Blob([swCode], { type: 'application/javascript' });
             navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
