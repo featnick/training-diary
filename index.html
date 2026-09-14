@@ -532,7 +532,7 @@
 
         .filter-bar select { width: auto; flex: 1; min-width: 120px; padding: 6px 10px; font-size: 0.85rem; }
 
-        /* ===== REST TIMER WIDGET — ДИЗАЙН ИЗ INDEX23 ===== */
+        /* ===== REST TIMER WIDGET ===== */
         .rest-timer-widget {
             position: fixed;
             bottom: 85px;
@@ -980,7 +980,7 @@
             </div>
 
             <div class="card">
-                <h3 style="margin-bottom:12px;font-size:1.05rem;">Калькулятор 1ПМ</h3>
+                <h3 style="margin-bottom:12px;font-size:1.05rem;">Калькулятор 1ПМ & Уровни силы</h3>
                 <div class="stats-controls">
                     <div>
                         <label>Упражнение</label>
@@ -1000,9 +1000,11 @@
                 <div class="rm-tabs" id="rmTabsBlock" style="display:none;">
                     <button class="active" data-tab="percent">% от 1ПМ</button>
                     <button data-tab="reps">Повторения → %</button>
+                    <button data-tab="levels">Уровни силы (Standards)</button>
                 </div>
                 <div id="rmPercentTable" class="rm-table-container"></div>
                 <div id="rmRepsTable" class="rm-table-container" style="display:none;"></div>
+                <div id="rmLevelsTable" class="rm-table-container" style="display:none;"></div>
             </div>
 
             <!-- Управление данными -->
@@ -1016,7 +1018,7 @@
             </div>
         </div>
 
-        <!-- REST TIMER WIDGET — ДИЗАЙН ИЗ INDEX23 -->
+        <!-- REST TIMER WIDGET -->
         <div class="rest-timer-widget" id="restTimerWidget">
             <button class="btn btn-sm btn-outline" id="timerToggleBtn" style="padding:4px 8px; border-radius:50px;">➖</button>
             <div class="timer-display" id="timerDisplay">00:00</div>
@@ -1058,6 +1060,8 @@
                 <select id="diaryProgramSelect"></select>
                 <label>День</label>
                 <select id="diaryDaySelect"></select>
+                <label>Шаблон данных (предыдущая тренировка типа)</label>
+                <select id="diaryPlaceholderTypeSelect"></select>
                 <div id="diaryExercisesContainer" style="margin-top:12px;"></div>
 
                 <div style="margin-top:16px; border-top:1px solid var(--border-color); padding-top:10px;">
@@ -1344,10 +1348,15 @@
             return prMap;
         }
 
-        function getPreviousExerciseSets(exName) {
-            const pastEntries = data.diary.filter(d => d.exercises && d.exercises.some(e => e.exerciseName === exName)).sort((a, b) => b.date.localeCompare(a.date));
+        function getPreviousExerciseSets(exName, weekType = null) {
+            let pastEntries = [...data.diary].sort((a, b) => b.date.localeCompare(a.date));
+            if (weekType && weekType !== 'all') {
+                pastEntries = pastEntries.filter(e => getCycleInfo(e).weekType === weekType);
+            }
             if (!pastEntries.length) return [];
-            const ex = pastEntries[0].exercises.find(e => e.exerciseName === exName);
+            const past = pastEntries.find(d => d.exercises && d.exercises.some(e => e.exerciseName === exName));
+            if (!past) return [];
+            const ex = past.exercises.find(e => e.exerciseName === exName);
             return ex ? ex.sets : [];
         }
 
@@ -1449,10 +1458,27 @@
             const daySelect = document.getElementById('diaryDaySelect');
             programSelect.onchange = function() { loadDiaryDays(Number(this.value)); loadDiaryExercises(); };
             daySelect.onchange = () => loadDiaryExercises();
+
+            let defaultType = data.config.weekTypes[0];
+            if (data.config.cycles.length) {
+                const lastCycle = data.config.cycles[data.config.cycles.length - 1];
+                if (lastCycle.weeks.length) {
+                    defaultType = lastCycle.weeks[lastCycle.weeks.length - 1].type;
+                }
+            }
+            populateDiaryPlaceholderTypeSelect(defaultType);
+            document.getElementById('diaryPlaceholderTypeSelect').onchange = () => loadDiaryExercises();
+
             if (entryId) {
                 editingDiaryId = entryId; const entry = data.diary.find(d => d.id === entryId);
                 document.getElementById('diaryDateInput').value = entry.date; programSelect.value = entry.programId;
                 document.getElementById('diaryNoteInput').value = entry.note || ''; document.getElementById('diaryRpeSelect').value = entry.rpe || '';
+                
+                const entryCycleInfo = getCycleInfo(entry);
+                if (entryCycleInfo && entryCycleInfo.weekType) {
+                    document.getElementById('diaryPlaceholderTypeSelect').value = entryCycleInfo.weekType;
+                }
+
                 loadDiaryDays(entry.programId, entry.dayIndex); loadDiaryExercises(entry.exercises);
             } else {
                 editingDiaryId = null; document.getElementById('diaryDateInput').value = new Date().toISOString().slice(0, 10);
@@ -1466,6 +1492,13 @@
         function populateDiaryProgramSelect() {
             document.getElementById('diaryProgramSelect').innerHTML = data.programs.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
         }
+        function populateDiaryPlaceholderTypeSelect(defaultType) {
+            const select = document.getElementById('diaryPlaceholderTypeSelect');
+            select.innerHTML = data.config.weekTypes.map(t => `<option value="${t}">${t}</option>`).join('');
+            if (defaultType && data.config.weekTypes.includes(defaultType)) {
+                select.value = defaultType;
+            }
+        }
         function loadDiaryDays(programId, selectedDayIndex = 0) {
             const program = data.programs.find(p => p.id === programId); const daySelect = document.getElementById('diaryDaySelect');
             if (program && program.days.length) daySelect.innerHTML = program.days.map((d, i) => `<option value="${i}" ${i === selectedDayIndex ? 'selected' : ''}>${d.dayName}</option>`).join('');
@@ -1476,11 +1509,12 @@
             const container = document.getElementById('diaryExercisesContainer');
             const programId = Number(document.getElementById('diaryProgramSelect').value);
             const dayIndex = parseInt(document.getElementById('diaryDaySelect').value) || 0;
+            const selectedWeekType = document.getElementById('diaryPlaceholderTypeSelect').value;
             const program = data.programs.find(p => p.id === programId);
             if (!program || !program.days[dayIndex]) { container.innerHTML = ''; return; }
             let exMap = {}; if (existingExercises) existingExercises.forEach(e => exMap[e.exerciseName] = e.sets);
             container.innerHTML = program.days[dayIndex].exercises.map(name => {
-                const prevSets = getPreviousExerciseSets(name); const hasExisting = existingExercises && exMap[name];
+                const prevSets = getPreviousExerciseSets(name, selectedWeekType); const hasExisting = existingExercises && exMap[name];
                 const sets = hasExisting ? exMap[name] : (prevSets.length ? prevSets.map(() => ({ weight: '', reps: '' })) : [{ weight: '', reps: '' }]);
                 const setsHtml = sets.map((s, idx) => {
                     const prevSet = prevSets[idx] || prevSets[prevSets.length - 1];
@@ -1492,13 +1526,14 @@
             }).join('');
             container.querySelectorAll('.add-set-btn').forEach(btn => {
                 btn.onclick = function() {
-                    const card = this.closest('.card'); const name = card.dataset.exname; const prevSets = getPreviousExerciseSets(name);
-                    const setsContainer = card.querySelector('.sets-container'); const setIndex = setsContainer.querySelectorAll('.set-row').length;
-                    const prevSet = prevSets[setIndex] || prevSets[prevSets.length - 1];
-                    const weightPlaceholder = prevSet && prevSet.weight !== undefined ? `Пред.: ${prevSet.weight} кг` : 'Вес кг';
-                    const repsPlaceholder = prevSet && prevSet.reps !== undefined ? `Пред.: ${prevSet.reps}` : 'Повторы';
+                    const card = this.closest('.card');
+                    const setsContainer = card.querySelector('.sets-container');
+                    const firstRow = setsContainer.querySelector('.set-row');
+                    const defaultWeight = firstRow ? firstRow.querySelector('.set-weight').value : '';
+                    const defaultReps = firstRow ? firstRow.querySelector('.set-reps').value : '';
+
                     const row = document.createElement('div'); row.className = 'set-row';
-                    row.innerHTML = `<input type="number" class="set-weight" placeholder="${weightPlaceholder}" step="0.5"><input type="number" class="set-reps" placeholder="${repsPlaceholder}" step="1"><button class="btn btn-sm btn-outline remove-set-btn">✕</button>`;
+                    row.innerHTML = `<input type="number" class="set-weight" placeholder="Вес кг" step="0.5" value="${defaultWeight}"><input type="number" class="set-reps" placeholder="Повторы" step="1" value="${defaultReps}"><button class="btn btn-sm btn-outline remove-set-btn">✕</button>`;
                     setsContainer.appendChild(row); row.querySelector('.remove-set-btn').onclick = () => row.remove();
                 };
             });
@@ -1531,13 +1566,12 @@
         window.deleteDiaryEntry = (id) => { if (confirm('Удалить запись?')) { data.diary = data.diary.filter(d => d.id !== id); renderDiary(); showToast('Запись удалена'); } };
 
         // ============================================================
-        //  REST TIMER SYSTEM — с Web Worker и Service Worker для уведомлений
+        //  REST TIMER SYSTEM
         // ============================================================
-        let timerInterval = false;          // флаг, запущен ли таймер
-        let timerTarget = 0;                // время окончания в миллисекундах
+        let timerInterval = false;
+        let timerTarget = 0;
         let timerCollapsed = false;
 
-        // Код Web Worker для отсчёта секунд в фоне
         const workerCode = `
             let interval = null;
             self.onmessage = function(e) {
@@ -1555,31 +1589,40 @@
         const workerBlob = new Blob([workerCode], { type: 'application/javascript' });
         const timerWorker = new Worker(URL.createObjectURL(workerBlob));
 
-        // Обработка тиков от воркера
         timerWorker.onmessage = function(e) {
             if (e.data === 'tick') {
                 checkTimer();
             }
         };
 
-        // При изменении видимости страницы проверяем таймер (на случай, если воркер задерживается)
         document.addEventListener("visibilitychange", () => {
             if (document.visibilityState === 'visible' && timerInterval) {
                 checkTimer();
             }
         });
 
-        // Запрос разрешения на уведомления при первом клике по таймеру (обработчик в addTimerSeconds)
-        // Также запрашиваем при загрузке, если ещё не запрошено
         if ('Notification' in window && Notification.permission === 'default') {
             Notification.requestPermission();
         }
 
-        // Функция для отправки уведомления через Service Worker или fallback
+        function playAlarmSound() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.5);
+            } catch (e) {}
+        }
+
         function sendNotification(title, body) {
             if (!('Notification' in window) || Notification.permission !== 'granted') return;
 
-            // Пытаемся отправить через Service Worker, если он активен
             if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
                 navigator.serviceWorker.controller.postMessage({
                     type: 'showNotification',
@@ -1588,7 +1631,6 @@
                     icon: './logo.png'
                 });
             } else {
-                // Если Service Worker не контролирует страницу, пробуем через registration
                 navigator.serviceWorker.ready.then(registration => {
                     registration.showNotification(title, {
                         body: body,
@@ -1596,18 +1638,14 @@
                         vibrate: [200, 100, 200]
                     });
                 }).catch(() => {
-                    // Если не вышло, показываем обычное уведомление (только если страница активна)
                     try {
                         new Notification(title, { body: body, icon: './logo.png' });
-                    } catch (e) {
-                        // игнорируем
-                    }
+                    } catch (e) {}
                 });
             }
         }
 
         function addTimerSeconds(sec) {
-            // Запрашиваем разрешение, если ещё не получено (по клику пользователя)
             if ('Notification' in window && Notification.permission !== 'granted' && Notification.permission !== 'denied') {
                 Notification.requestPermission();
             }
@@ -1637,12 +1675,9 @@
                 updateTimerDisplay(remaining);
             } else {
                 resetTimer();
-                // Вибросигнал
-                if ('vibrate' in navigator) navigator.vibrate([200, 100, 200]);
-
-                // Отправляем уведомление
+                playAlarmSound();
+                if ('vibrate' in navigator) navigator.vibrate([200, 100, 200, 100, 200]);
                 sendNotification('Дневник тренировок', '⏰ Время отдыха истекло!');
-
                 showToast('🔔 Время отдыха истекло!');
             }
         }
@@ -1665,7 +1700,6 @@
             document.getElementById('timerResetBtn').style.display = 'none';
         }
 
-        // Кнопка свёртывания/развёртывания
         document.getElementById('timerToggleBtn').onclick = function() {
             timerCollapsed = !timerCollapsed;
             const widget = document.getElementById('restTimerWidget');
@@ -1755,7 +1789,7 @@
         document.getElementById('measurementDateFilter').addEventListener('change', updateMeasurementChart);
 
         // ============================================================
-        //  1RM CALCULATOR
+        //  1RM CALCULATOR & STRENGTH LEVELS (STRENGTHLEVEL.COM STYLE)
         // ============================================================
         document.getElementById('rmExerciseSelect').addEventListener('change', function() {
             const exName = this.value; if (!exName) return;
@@ -1795,6 +1829,29 @@
                 htmlR += `<tr><td>${i}</td><td><strong>${(rm * p / 100).toFixed(1)} кг</strong></td><td>${p}%</td></tr>`;
             }
             document.getElementById('rmRepsTable').innerHTML = htmlR + '</tbody></table>';
+
+            // Strength Level Standards (StrengthLevel.com style based on body weight)
+            let bodyWeight = 75; // default fallback
+            const bwMeasurements = data.measurements.filter(m => m.metric.toLowerCase().includes('вес') || m.metric.toLowerCase().includes('bodyweight'));
+            if (bwMeasurements.length) {
+                bwMeasurements.sort((a,b) => b.date.localeCompare(a.date));
+                bodyWeight = bwMeasurements[0].value;
+            }
+            const ratio = rm / bodyWeight;
+            const levels = [
+                { name: 'Beginner (Новичок)', mult: 0.75 },
+                { name: 'Novice (Любитель)', mult: 1.1 },
+                { name: 'Intermediate (Средний)', mult: 1.5 },
+                { name: 'Advanced (Продвинутый)', mult: 2.0 },
+                { name: 'Elite (Элита)', mult: 2.5 }
+            ];
+            let htmlL = `<table class="rm-table"><thead><tr><th>Уровень силы</th><th>Целевой 1ПМ (при массе ${bodyWeight}кг)</th><th>Статус</th></tr></thead><tbody>`;
+            levels.forEach(lvl => {
+                const targetWeight = bodyWeight * lvl.mult;
+                const achieved = rm >= targetWeight;
+                htmlL += `<tr><td><strong>${lvl.name}</strong></td><td>${targetWeight.toFixed(1)} кг</td><td>${achieved ? '✅ Достигнуто' : '🎯 Цель'}</td></tr>`;
+            });
+            document.getElementById('rmLevelsTable').innerHTML = htmlL + '</tbody></table>';
         };
 
         document.querySelectorAll('.rm-tabs button').forEach(b => {
@@ -1803,6 +1860,7 @@
                 this.classList.add('active'); const tab = this.dataset.tab;
                 document.getElementById('rmPercentTable').style.display = tab === 'percent' ? 'block' : 'none';
                 document.getElementById('rmRepsTable').style.display = tab === 'reps' ? 'block' : 'none';
+                document.getElementById('rmLevelsTable').style.display = tab === 'levels' ? 'block' : 'none';
             };
         });
 
@@ -1893,13 +1951,11 @@
         document.getElementById('cycleFilter').addEventListener('change', () => renderDiary());
         document.getElementById('clearFilterBtn').onclick = () => { document.getElementById('cycleFilter').value = 'all'; renderDiary(); };
 
-        // Регистрация Service Worker с поддержкой уведомлений через сообщения
         if ('serviceWorker' in navigator) {
             const swCode = `
                 self.addEventListener('install', e => e.waitUntil(self.skipWaiting()));
                 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 
-                // Обработка сообщений от основного скрипта для показа уведомлений
                 self.addEventListener('message', event => {
                     if (event.data && event.data.type === 'showNotification') {
                         self.registration.showNotification(event.data.title, {
@@ -1910,7 +1966,6 @@
                     }
                 });
 
-                // Обычный fetch для работы офлайн
                 self.addEventListener('fetch', e => {
                     e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
                 });
