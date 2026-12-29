@@ -863,12 +863,48 @@
                 min-width: 40px;
             }
         }
+        .brand-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 22px 8px;
+        }
+        .brand-mark {
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            border-radius: 15px;
+            background: #4f46e5;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 800;
+            box-shadow: 0 6px 16px rgba(79,70,229,.25);
+        }
+        .brand-title { font-size: clamp(1.35rem, 4vw, 1.85rem); font-weight: 800; letter-spacing: -.045em; line-height: 1.2; }
+        .brand-subtitle { color: var(--text-muted); font-size: .85rem; margin-top: 3px; }
+        .diary-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 14px 0; }
+        .diary-summary > div { background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 14px; padding: 12px; }
+        .diary-summary span, .diary-summary strong { display: block; }
+        .diary-summary span { color: var(--text-muted); font-size: .75rem; }
+        .diary-summary strong { font-size: clamp(.95rem, 3vw, 1.35rem); color: var(--text-main); margin-top: 3px; }
+        @media (max-width: 640px) {
+            .brand-header { padding: 12px 2px 18px; }
+            .diary-summary > div { padding: 9px 7px; }
+        }
     </style>
 </head>
 <body>
     <div id="toastContainer"></div>
 
     <div class="app">
+        <header class="brand-header">
+            <div class="brand-mark" aria-hidden="true">ДТ</div>
+            <div>
+                <div class="brand-title">Дневник тренировок</div>
+                <div class="brand-subtitle">Личный журнал · Планирование и прогресс</div>
+            </div>
+        </header>
         <!-- NAV -->
         <nav>
             <button data-page="programs">📋 Программы</button>
@@ -895,6 +931,11 @@
                     <button class="btn btn-outline btn-sm" id="manageCyclesBtn">🔄 Циклы</button>
                 </div>
             </h2>
+            <div class="diary-summary" aria-label="Сводка дневника">
+                <div><span>Тренировок</span><strong id="summaryCount">0</strong></div>
+                <div><span>За 7 дней</span><strong id="summaryWeek">0</strong></div>
+                <div><span>Последняя</span><strong id="summaryLast">—</strong></div>
+            </div>
             <div id="configInfo" class="config-info"></div>
             <div class="diary-cycle-tabs" id="cycleTabsContainer"></div>
             <div class="filter-bar">
@@ -1384,6 +1425,15 @@
 
         function renderDiary() {
             autoDistributeWorkouts(); saveData();
+            const today = new Date();
+            const weekStart = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6);
+            const dates = data.diary.map(entry => entry.date).filter(Boolean).sort();
+            document.getElementById('summaryCount').textContent = data.diary.length;
+            document.getElementById('summaryWeek').textContent = dates.filter(date => {
+                const day = new Date(date + 'T00:00:00');
+                return day >= weekStart && day <= today;
+            }).length;
+            document.getElementById('summaryLast').textContent = dates.length ? formatDateSafe(dates[dates.length - 1]) : '—';
             const container = document.getElementById('diaryContainer');
             populateFilterOptions();
             const filter = document.getElementById('cycleFilter').value;
@@ -1951,29 +2001,9 @@
         document.getElementById('cycleFilter').addEventListener('change', () => renderDiary());
         document.getElementById('clearFilterBtn').onclick = () => { document.getElementById('cycleFilter').value = 'all'; renderDiary(); };
 
-        if ('serviceWorker' in navigator) {
-            const swCode = `
-                self.addEventListener('install', e => e.waitUntil(self.skipWaiting()));
-                self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
-
-                self.addEventListener('message', event => {
-                    if (event.data && event.data.type === 'showNotification') {
-                        self.registration.showNotification(event.data.title, {
-                            body: event.data.body,
-                            icon: event.data.icon || './logo.png',
-                            vibrate: [200, 100, 200]
-                        });
-                    }
-                });
-
-                self.addEventListener('fetch', e => {
-                    e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
-                });
-            `;
-            const blob = new Blob([swCode], { type: 'application/javascript' });
-            navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+        if ('serviceWorker' in navigator && location.protocol === 'https:') {
+            navigator.serviceWorker.register('./sw.js').catch(error => console.warn('Service worker:', error));
         }
-
         loadData(); renderPrograms(); renderDiary(); populateMetricsSelect(); populateFavoriteSelect();
     </script>
 </body>
