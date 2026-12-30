@@ -1,0 +1,29 @@
+.texas-muted { color: var(--text-muted); font-size: .88rem; margin: 8px 0 14px; }
+.texas-settings { border: 1px solid var(--border-color); border-radius: 14px; padding: 14px; margin: 16px 0; }
+.texas-settings summary { cursor: pointer; font-weight: 700; color: var(--text-main); }
+.texas-grid, .texas-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.texas-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.texas-grid > div, .texas-controls > div { min-width: 0; }
+.texas-check { display: flex; align-items: center; gap: 8px; text-transform: none; letter-spacing: normal; }
+.texas-check input[type="checkbox"] { width: 18px; height: 18px; padding: 0; appearance: auto; -webkit-appearance: auto; accent-color: var(--primary); flex: 0 0 auto; }
+.texas-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.texas-days { display: flex; gap: 8px; margin: 16px 0; }
+.texas-days button { flex: 1; padding: 10px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--surface); color: var(--text-muted); font-weight: 600; cursor: pointer; }
+.texas-days button.selected { background: var(--primary-light); color: var(--primary); border-color: var(--primary); }
+body.dark-theme .texas-days button.selected { color: #c7d2fe; }
+#texasWorkout { background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 14px; padding: 16px; }
+.texas-exercises { margin: 12px 0 18px; }
+.texas-exercises > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--border-color); }
+.texas-exercises span { color: var(--text-muted); text-align: right; font-size: .86rem; white-space: nowrap; }
+.texas-log-exercise { border: 1px solid var(--border-color); border-radius: 12px; padding: 10px; margin: 12px 0; }
+.texas-set { display: grid; grid-template-columns: 55px repeat(3, minmax(0, 1fr)); gap: 6px; align-items: end; }
+.texas-set label { margin: 6px 0 2px; font-size: .72rem; }
+.texas-set input[type="number"] { padding: 7px; }
+.texas-set .texas-check { align-self: center; }
+@media (max-width: 640px) {
+    nav { overflow-x: auto; justify-content: flex-start; }
+    nav button { flex: 0 0 auto; }
+    .texas-grid { grid-template-columns: 1fr; gap: 0; }
+    .texas-exercises > div { align-items: flex-start; flex-direction: column; gap: 2px; }
+    .texas-exercises span { text-align: left; }
+}
