@@ -1,5 +1,5 @@
-const cacheName = 'training-diary-v1';
-const shell = ['./', './index.html', './manifest.json', './logo.png'];
+const cacheName = 'training-diary-v2';
+const shell = ['./', './index.html', './manifest.json', './logo.png', './texas.js', './texas.css'];
 const chartUrl = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';
 
 self.addEventListener('install', event => {
