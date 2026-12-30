@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <link rel="icon" href="./logo.png" />
     <link rel="manifest" href="./manifest.json" />
+    <link rel="stylesheet" href="./texas.css" />
     <meta name="theme-color" content="#4f46e5" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -909,6 +910,7 @@
         <nav>
             <button data-page="programs">📋 Программы</button>
             <button class="active" data-page="diary">📝 Дневник</button>
+            <button data-page="texas">🏋️ Техас</button>
             <button data-page="stats">📊 Статистика</button>
             <button id="themeToggleBtn" style="flex:0 0 auto; max-width:45px;" title="Переключить тему">🌙</button>
         </nav>
@@ -946,6 +948,51 @@
                 <button class="btn btn-sm btn-outline" id="clearFilterBtn">Сброс</button>
             </div>
             <div id="diaryContainer"></div>
+        </div>
+
+        <!-- PAGE: TEXAS -->
+        <div id="page-texas" class="page">
+            <h2>Техасский метод</h2>
+            <p class="texas-muted">12 недель силовой программы, три тренировки в неделю. Пикирование доступно по желанию.</p>
+            <details id="texasSettings" class="texas-settings" open>
+                <summary>Настройки программы</summary>
+                <form id="texasForm">
+                    <label for="texasStart">Дата первой тренировки</label>
+                    <input type="date" id="texasStart" required />
+                    <div class="texas-grid">
+                        <div><label for="texasSquat">Приседания · 5ПМ, кг</label><input id="texasSquat" type="number" min="1" step="0.1" required /></div>
+                        <div><label for="texasBench">Жим лёжа · 5ПМ, кг</label><input id="texasBench" type="number" min="1" step="0.1" required /></div>
+                        <div><label for="texasDead">Становая тяга · 5ПМ, кг</label><input id="texasDead" type="number" min="1" step="0.1" required /></div>
+                    </div>
+                    <p class="texas-muted">Укажите свои актуальные веса на пять повторений. План округляет нагрузку до 2,5 кг.</p>
+                    <div class="texas-grid">
+                        <div><label for="texasPull">Дополнительная тяга</label><select id="texasPull"></select></div>
+                        <div><label for="texasBack">Упражнение на спину</label><select id="texasBack"></select></div>
+                        <div><label for="texasPress">Вертикальный жим</label><select id="texasPress"></select></div>
+                        <div><label for="texasCore">Упражнение на кор</label><select id="texasCore" required></select></div>
+                    </div>
+                    <label class="texas-check"><input type="checkbox" id="texasArms" /> Растянутый суперсет на бицепс и трицепс</label>
+                    <label for="texasPeak">Пикирование после 12 недель</label>
+                    <select id="texasPeak"><option value="none">Без пикирования</option><option value="beginner">Начальный уровень · 3 недели</option><option value="intermediate">Средний уровень · 4 недели</option></select>
+                    <div id="texasPeakFields" hidden>
+                        <p class="texas-muted">Перед пикированием внесите свежие результаты 5ПМ.</p>
+                        <div class="texas-grid">
+                            <div><label for="peakSquat">Приседания · 5ПМ, кг</label><input id="peakSquat" type="number" min="1" step="0.1" /></div>
+                            <div><label for="peakBench">Жим лёжа · 5ПМ, кг</label><input id="peakBench" type="number" min="1" step="0.1" /></div>
+                            <div><label for="peakDead">Становая тяга · 5ПМ, кг</label><input id="peakDead" type="number" min="1" step="0.1" /></div>
+                        </div>
+                    </div>
+                    <div class="texas-actions"><button class="btn" type="submit">Сохранить настройки</button><button class="btn btn-outline" type="button" id="texasNewCycle">Сохранить как новый цикл</button></div>
+                </form>
+            </details>
+            <div id="texasPlan" hidden>
+                <div class="texas-controls">
+                    <div><label for="texasPhase">Этап</label><select id="texasPhase"><option value="base">Основная программа</option><option value="peak">Пикирование</option></select></div>
+                    <div><label for="texasWeek">Неделя</label><select id="texasWeek"></select></div>
+                </div>
+                <div id="texasDays" class="texas-days"></div>
+                <div id="texasWorkout"></div>
+            </div>
         </div>
 
         <!-- PAGE: STATS -->
@@ -1220,6 +1267,19 @@
         </div>
     </div>
 
+    <div class="modal" id="texasLogModal">
+        <div class="modal-content">
+            <button class="modal-close-btn" id="texasLogClose" type="button" aria-label="Закрыть">✕</button>
+            <h3 id="texasLogTitle">Запись тренировки</h3>
+            <form id="texasLogForm">
+                <label for="texasLogDate">Дата</label><input id="texasLogDate" type="date" required />
+                <p class="texas-muted">Проверьте фактические веса и повторения перед сохранением.</p>
+                <div id="texasLogExercises"></div>
+                <label for="texasLogNote">Заметка</label><input id="texasLogNote" type="text" placeholder="Самочувствие, техника…" />
+                <div class="texas-actions"><button class="btn" type="submit">Сохранить в дневник</button></div>
+            </form>
+        </div>
+    </div>
     <script>
         // ============================================================
         //  HELPERS & TOASTS
@@ -1463,14 +1523,16 @@
                     html += `<div class="diary-week-container"><div class="diary-week-header"><span>📅 ${weekGroup.name} <span class="cycle-badge">${weekGroup.type || ''}</span></span><span style="color:var(--text-muted);font-size:0.8rem;">${sortedEntries.length} / 3 трен.</span></div>`;
                     sortedEntries.forEach(entry => {
                         const program = data.programs.find(p => p.id === entry.programId);
-                        const dayName = (program && program.days[entry.dayIndex]) ? program.days[entry.dayIndex].dayName : 'День';
+                        const dayName = entry.texas
+                            ? `Техас · ${entry.texas.phase === 'peak' ? 'пикирование, ' : ''}неделя ${entry.texas.week}, день ${entry.texas.day}`
+                            : (program && program.days[entry.dayIndex]) ? program.days[entry.dayIndex].dayName : 'День';
                         let dayTotalVolume = 0;
                         const exercisesHtml = entry.exercises.map(ex => {
                             const isPR = prSet.has(`${entry.id}_${ex.exerciseName}`);
                             const prBadgeHtml = isPR ? `<span class="pr-badge">🏆 Рекорд</span>` : '';
                             const setsHtml = ex.sets.map((s, i) => {
                                 dayTotalVolume += (s.weight * s.reps);
-                                return `<span class="set-badge"><span class="set-index">${i+1}</span><strong>${s.weight}</strong><span style="font-size:0.7rem;color:var(--text-muted);">кг</span><span class="set-x">×</span><strong>${s.reps}</strong></span>`;
+                                return `<span class="set-badge"><span class="set-index">${i+1}</span><strong>${s.weight}</strong><span style="font-size:0.7rem;color:var(--text-muted);">кг</span><span class="set-x">×</span><strong>${s.reps}</strong>${s.rpe ? `<small>RPE ${s.rpe}</small>` : ''}</span>`;
                             }).join('');
                             return `<div class="exercise-item"><strong class="ex-title">${ex.exerciseName} ${prBadgeHtml}</strong> <div>${setsHtml}</div></div>`;
                         }).join('');
@@ -2006,5 +2068,6 @@
         }
         loadData(); renderPrograms(); renderDiary(); populateMetricsSelect(); populateFavoriteSelect();
     </script>
+    <script src="./texas.js"></script>
 </body>
 </html>
