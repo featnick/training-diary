@@ -25,7 +25,13 @@ const TexasPlan = (() => {
         };
         const core = (reps) => extra(config.core || options.core[0], 3, reps, '9');
         const arms = (reps) => {
-            if (config.arms) extra('Растянутый суперсет: бицепс + трицепс', 5, reps, '8–9');
+            if (config.arms) {
+                for (const name of ['Сгибание рук на бицепс', 'Разгибание рук на трицепс']) {
+                    const item = exercise(name, 5, reps, null, '8–9');
+                    item.superset = 'arms';
+                    result.push(item);
+                }
+            }
         };
         if (!peak) {
             const heavy = weights.map(w => round(w + (week - 1) * 2.5 - 10));
@@ -171,6 +177,12 @@ if (typeof document !== 'undefined') (() => {
             const name = document.createElement('strong');
             const detail = document.createElement('span');
             name.textContent = ex.name;
+            if (ex.superset) {
+                row.classList.add('texas-superset');
+                const badge = document.createElement('small');
+                badge.textContent = 'Суперсет · бицепс + трицепс';
+                name.append(document.createElement('br'), badge);
+            }
             detail.textContent = ex.test ? 'Тест 1ПМ' :
                 ex.sets + ' × ' + ex.reps + (ex.weight !== null ? ' · ' + ex.weight + ' кг' : '') + (ex.rpe ? ' · RPE ' + ex.rpe : '');
             row.append(name, detail);
@@ -245,10 +257,17 @@ if (typeof document !== 'undefined') (() => {
         context.plan.forEach((ex, exIndex) => {
             const section = document.createElement('section');
             section.className = 'texas-log-exercise';
+            if (ex.superset) section.classList.add('texas-superset');
             section.dataset.exIndex = exIndex;
             const heading = document.createElement('strong');
             heading.textContent = ex.name + (ex.test ? ' · Тест 1ПМ' : ex.rpe ? ' · RPE ' + ex.rpe : '');
             section.append(heading);
+            if (ex.superset) {
+                const badge = document.createElement('p');
+                badge.className = 'texas-muted';
+                badge.textContent = 'Суперсет · чередуйте упражнения с отдыхом';
+                section.append(badge);
+            }
             const old = entry?.exercises.find(item => item.exerciseName === ex.name);
             for (let i = 0; i < ex.sets; i++) {
                 const saved = old?.sets.find((s, index) => (s.plannedIndex ?? index) === i);
@@ -298,7 +317,8 @@ if (typeof document !== 'undefined') (() => {
                 if (value('rpe')) set.rpe = Number(value('rpe'));
                 sets.push(set);
             });
-            if (sets.length) exercises.push({ exerciseName: logContext.plan[Number(section.dataset.exIndex)].name, sets });
+            const planned = logContext.plan[Number(section.dataset.exIndex)];
+            if (sets.length) exercises.push({ exerciseName: planned.name, sets, ...(planned.superset ? { superset: planned.superset } : {}) });
         });
         if (!exercises.length) { showToast('Отметьте хотя бы один подход'); return; }
         const ctx = logContext;
