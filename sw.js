@@ -1,4 +1,4 @@
-const cacheName = 'training-diary-v2';
+const cacheName = 'training-diary-v3';
 const shell = ['./', './index.html', './manifest.json', './logo.png', './texas.js', './texas.css'];
 const chartUrl = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';
 
