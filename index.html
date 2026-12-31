@@ -972,6 +972,7 @@
                         <div><label for="texasCore">Упражнение на кор</label><select id="texasCore" required></select></div>
                     </div>
                     <label class="texas-check"><input type="checkbox" id="texasArms" /> Растянутый суперсет на бицепс и трицепс</label>
+                    <p class="texas-muted">5 подходов каждого упражнения. Чередуйте бицепс и трицепс с полноценным отдыхом между подходами.</p>
                     <label for="texasPeak">Пикирование после 12 недель</label>
                     <select id="texasPeak"><option value="none">Без пикирования</option><option value="beginner">Начальный уровень · 3 недели</option><option value="intermediate">Средний уровень · 4 недели</option></select>
                     <div id="texasPeakFields" hidden>
@@ -1534,7 +1535,7 @@
                                 dayTotalVolume += (s.weight * s.reps);
                                 return `<span class="set-badge"><span class="set-index">${i+1}</span><strong>${s.weight}</strong><span style="font-size:0.7rem;color:var(--text-muted);">кг</span><span class="set-x">×</span><strong>${s.reps}</strong>${s.rpe ? `<small>RPE ${s.rpe}</small>` : ''}</span>`;
                             }).join('');
-                            return `<div class="exercise-item"><strong class="ex-title">${ex.exerciseName} ${prBadgeHtml}</strong> <div>${setsHtml}</div></div>`;
+                            return `<div class="exercise-item ${ex.superset ? 'texas-superset' : ''}">${ex.superset ? '<small>Суперсет · бицепс + трицепс</small>' : ''}<strong class="ex-title">${ex.exerciseName} ${prBadgeHtml}</strong> <div>${setsHtml}</div></div>`;
                         }).join('');
                         html += `<div class="diary-entry"><div style="margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;"><div><span class="date">${formatDateSafe(entry.date)}</span> <span class="day-name" style="margin-left:6px;">${dayName}</span></div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${entry.rpe ? `<span class="volume-tag" style="background:#fef3c7;color:#d97706;">⚡ RPE ${entry.rpe}/10</span>` : ''}<span class="volume-tag">🏋️ ${dayTotalVolume} кг</span></div></div><div class="exercises">${exercisesHtml}</div>${entry.note ? `<div class="diary-note">💬 ${entry.note}</div>` : ''}<div style="margin-top:10px;display:flex;gap:6px;justify-content:flex-end;"><button class="btn btn-sm btn-outline" onclick="editDiaryEntry(${entry.id})">✏️ Ред.</button><button class="btn btn-sm btn-danger" onclick="deleteDiaryEntry(${entry.id})">🗑️</button></div></div>`;
                     });
